@@ -11,7 +11,7 @@
 > **FinTrack** is a modern, offline-first personal expense tracker built with semantic HTML5, hand-written CSS3, and vanilla JavaScript (ES6+). Packaged as an installable Progressive Web App, it lets users record, search, filter, analyse, and export everyday spending with all data kept entirely on-device in `localStorage`. No accounts, no backend, no network calls beyond loading static assets and CDN libraries.
 
 **Live Application:** https://fintrack-ar.pages.dev
-**Installable APK:** https://ayushrathour.pages.dev/assets/files/fintrack_v17.apk
+**Installable APK:** https://ayushrathour.site/assets/files/fintrack_v17.apk
 
 > **Note:** FinTrack currently focuses on expense tracking only. Income tracking and full balance management are not yet implemented (see Roadmap).
 
@@ -431,7 +431,7 @@ All application logic, interface design, security implementation, analytics engi
 **Ayush Rathour**
 Frontend Developer · Saharanpur, Uttar Pradesh, India
 
-- **Portfolio:** https://ayushrathour.pages.dev
+- **Portfolio:** https://ayushrathour.site
 - **Live Application:** https://fintrack-ar.pages.dev
 - **GitHub:** https://github.com/ayush-rathour
 - **Email:** ayushrathour.dev@gmail.com
