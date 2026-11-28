@@ -27,9 +27,11 @@ self.addEventListener("install", (e) => {
   self.skipWaiting();
   // Cache each asset on its own so one failed CDN request cannot block install
   e.waitUntil(
-    caches.open(CACHE_NAME).then((c) =>
-      Promise.all(APP_SHELL.map((url) => c.add(url).catch(() => null))),
-    ),
+    caches
+      .open(CACHE_NAME)
+      .then((c) =>
+        Promise.all(APP_SHELL.map((url) => c.add(url).catch(() => null))),
+      ),
   );
 });
 
@@ -38,7 +40,9 @@ self.addEventListener("activate", (e) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
+        ),
       ),
   );
   self.clients.claim();

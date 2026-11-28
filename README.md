@@ -192,20 +192,20 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 
 # Tech Stack
 
-| Category            | Technology                                                                     |
-| ------------------- | ------------------------------------------------------------------------------ |
-| Markup              | HTML5 (Semantic HTML, ARIA attributes)                                         |
-| Styling             | CSS3 (Custom Properties, Flexbox, CSS Grid, Animations, Media Queries)         |
-| Scripting           | Vanilla JavaScript (ES6+)                                                      |
-| Data Visualisation  | Chart.js                                                                       |
-| PDF Generation      | jsPDF + jsPDF-AutoTable                                                        |
-| Icons               | Phosphor Icons (duotone + bold weights, used across the UI) |
-| Fonts               | Google Fonts: Bricolage Grotesque (display), Figtree (body)                    |
-| Offline Support     | Service Worker (cache-first with background refresh)                           |
-| Storage             | Browser `localStorage`                                                         |
-| Progressive Web App | Web App Manifest                                                               |
-| Hosting             | Cloudflare Pages                                                               |
-| Version Control     | Git & GitHub                                                                   |
+| Category            | Technology                                                             |
+| ------------------- | ---------------------------------------------------------------------- |
+| Markup              | HTML5 (Semantic HTML, ARIA attributes)                                 |
+| Styling             | CSS3 (Custom Properties, Flexbox, CSS Grid, Animations, Media Queries) |
+| Scripting           | Vanilla JavaScript (ES6+)                                              |
+| Data Visualisation  | Chart.js                                                               |
+| PDF Generation      | jsPDF + jsPDF-AutoTable                                                |
+| Icons               | Phosphor Icons (duotone + bold weights, used across the UI)            |
+| Fonts               | Google Fonts: Bricolage Grotesque (display), Figtree (body)            |
+| Offline Support     | Service Worker (cache-first with background refresh)                   |
+| Storage             | Browser `localStorage`                                                 |
+| Progressive Web App | Web App Manifest                                                       |
+| Hosting             | Cloudflare Pages                                                       |
+| Version Control     | Git & GitHub                                                           |
 
 **Build Process:** None (no package manager, bundler, or framework required.)
 
@@ -308,7 +308,7 @@ Visit `http://localhost:8000` in your browser. The service worker registers auto
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | Application title          | `index.html` `<title>`                                                                         |
 | Meta tags & SEO            | `index.html` `<head>`                                                                          |
-| Theme colours (dark/light) | `styles.css` `:root`/`[data-theme="dark"]` and `[data-theme="light"]` custom properties                       |
+| Theme colours (dark/light) | `styles.css` `:root`/`[data-theme="dark"]` and `[data-theme="light"]` custom properties        |
 | Categories & icons         | `script.js` `CAT`, `CAT_COLORS`, `CAT_COLORS_DARK` objects                                     |
 | Chart appearance           | `script.js` `renderTrendChart`, `renderCategoryChart`, `renderWeeklyChart`, `getChartDefaults` |
 | Insight rules              | `script.js` `renderInsights()`                                                                 |

@@ -20,7 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-
 ─────────────────────────────────────────────────────────────────────────────
 ADDITIONAL NOTICE – PROJECT BRANDING
 ─────────────────────────────────────────────────────────────────────────────
@@ -32,16 +31,15 @@ and overall software implementation.
 It does NOT extend to the following, which remain the intellectual property
 of Ayush Rathour and are NOT licensed for reuse under the MIT License:
 
-  - The name "FinTrack" and its associated branding
-  - Project logo, icons, splash screens, and visual identity
-  - Original documentation and written project descriptions
-  - Application screenshots, promotional graphics, and media assets
-  - Any custom artwork or design elements created specifically for FinTrack
+- The name "FinTrack" and its associated branding
+- Project logo, icons, splash screens, and visual identity
+- Original documentation and written project descriptions
+- Application screenshots, promotional graphics, and media assets
+- Any custom artwork or design elements created specifically for FinTrack
 
 If you use this project as the basis for your own application, you are
 encouraged to replace the project name, branding, icons, screenshots,
 documentation, and other identifying assets with your own.
-
 
 ─────────────────────────────────────────────────────────────────────────────
 THIRD-PARTY COMPONENTS
@@ -51,21 +49,21 @@ This project incorporates third-party libraries and resources. Each remains
 subject to its own respective license and is not relicensed under the MIT
 License granted above.
 
-  1. Chart.js
-     Source: https://www.chartjs.org/
-     License: MIT License
+1. Chart.js
+   Source: https://www.chartjs.org/
+   License: MIT License
 
-  2. jsPDF
-     Source: https://github.com/parallax/jsPDF
-     License: MIT License
+2. jsPDF
+   Source: https://github.com/parallax/jsPDF
+   License: MIT License
 
-  3. jsPDF AutoTable
-     Source: https://github.com/simonbengtsson/jsPDF-AutoTable
-     License: MIT License
+3. jsPDF AutoTable
+   Source: https://github.com/simonbengtsson/jsPDF-AutoTable
+   License: MIT License
 
-  4. Phosphor Icons
-     Source: https://phosphoricons.com/
-     License: MIT License
+4. Phosphor Icons
+   Source: https://phosphoricons.com/
+   License: MIT License
 
 Users of this project are responsible for reviewing and complying with the
 license terms of all third-party components included or referenced by the

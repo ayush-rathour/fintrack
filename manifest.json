@@ -10,11 +10,7 @@
   "theme_color": "#060a14",
   "lang": "en",
   "dir": "ltr",
-  "categories": [
-    "finance",
-    "productivity",
-    "utilities"
-  ],
+  "categories": ["finance", "productivity", "utilities"],
   "prefer_related_applications": false,
   "icons": [
     {

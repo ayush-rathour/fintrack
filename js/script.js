@@ -11,7 +11,8 @@ const _ftStub = {};
 function $id(id) {
   return (
     document.getElementById(id) ||
-    (_ftStub[id] || (_ftStub[id] = document.createElement("div")))
+    _ftStub[id] ||
+    (_ftStub[id] = document.createElement("div"))
   );
 }
 const hasEl = (id) => !!document.getElementById(id);
@@ -43,7 +44,10 @@ const CAT = {
   travel: { icon: "ph-duotone ph-car", label: "Travel" },
   shopping: { icon: "ph-duotone ph-shopping-bag", label: "Shopping" },
   health: { icon: "ph-duotone ph-heartbeat", label: "Health" },
-  entertainment: { icon: "ph-duotone ph-game-controller", label: "Entertainment" },
+  entertainment: {
+    icon: "ph-duotone ph-game-controller",
+    label: "Entertainment",
+  },
   bills: { icon: "ph-duotone ph-receipt", label: "Bills" },
   education: { icon: "ph-duotone ph-book-open", label: "Education" },
   other: { icon: "ph-duotone ph-dots-nine", label: "Other" },
@@ -111,9 +115,7 @@ function applyTheme(mode) {
 function initThemeToggle() {
   document
     .getElementById("theme-quick")
-    ?.addEventListener("click", () =>
-      applyTheme(isDark() ? "light" : "dark"),
-    );
+    ?.addEventListener("click", () => applyTheme(isDark() ? "light" : "dark"));
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyTheme(btn.dataset.mode));
   });
@@ -331,8 +333,7 @@ function addRipple(e) {
 }
 
 function attachRipples() {
-  const sel =
-    ".btn-record, .cat-btn, .period-btn, .mbtn, .pin-key, .timer-seg";
+  const sel = ".btn-record, .cat-btn, .period-btn, .mbtn, .pin-key, .timer-seg";
   document
     .querySelectorAll(sel)
     .forEach((el) => el.addEventListener("click", addRipple));
@@ -631,9 +632,7 @@ function deleteExpense(id) {
 function renderExpenseList() {
   const list = $id("expense-list");
   const empty = $id("empty-state");
-  const query = ($id("search-input").value || "")
-    .toLowerCase()
-    .trim();
+  const query = ($id("search-input").value || "").toLowerCase().trim();
 
   // Sort
   let items = [...expenses];
@@ -1071,7 +1070,8 @@ function renderInsights() {
 
   // ── Helpers ─────────────────────────────────────────
   const pad = (n) => String(n).padStart(2, "0");
-  const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const keyOf = (d) =>
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const dateOf = (s) => new Date(s + "T00:00:00");
   const sum = (arr) => arr.reduce((s, e) => s + e.amount, 0);
   const ck = (k) => (CAT[k] ? k : "other");
@@ -1095,7 +1095,9 @@ function renderInsights() {
   // ── This month ──────────────────────────────────────
   const thisMonthExp = expenses.filter((e) => {
     const d = dateOf(e.date);
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    return (
+      d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+    );
   });
   const monthTotal = sum(thisMonthExp);
   const monthCount = thisMonthExp.length;
@@ -1107,12 +1109,22 @@ function renderInsights() {
   });
   const monthCats = Object.entries(monthCatTotals).sort((a, b) => b[1] - a[1]);
   const monthMax = monthCount
-    ? thisMonthExp.reduce((m, e) => (e.amount > m.amount ? e : m), thisMonthExp[0])
+    ? thisMonthExp.reduce(
+        (m, e) => (e.amount > m.amount ? e : m),
+        thisMonthExp[0],
+      )
     : null;
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const daysInMonth = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    0,
+  ).getDate();
   const pace = monthTotal > 0 ? (monthTotal / now.getDate()) * daysInMonth : 0;
   const budget = parseFloat(localStorage.getItem("ft_budget") || "0");
-  const monthLabel = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const monthLabel = now.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
 
   // ── Week vs week ────────────────────────────────────
   const sevenAgo = new Date(now);
@@ -1127,7 +1139,8 @@ function renderInsights() {
   const thisWeek = sum(thisWeekItems);
   const lastWeek = sum(lastWeekItems);
   const weekDiff = thisWeek - lastWeek;
-  const weekPct = lastWeek > 0 ? Math.round(Math.abs(weekDiff / lastWeek) * 100) : null;
+  const weekPct =
+    lastWeek > 0 ? Math.round(Math.abs(weekDiff / lastWeek) * 100) : null;
 
   // ── Hero: 14-day strip ──────────────────────────────
   const strip = [];
@@ -1141,14 +1154,20 @@ function renderInsights() {
   }
   const stripMax = Math.max(...strip.map((s) => s.amt), 0);
   const peak = stripMax > 0 ? strip.find((s) => s.amt === stripMax) : null;
-  const dayLabel = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const dayLabel = (d) =>
+    d.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
   const readDefault = peak
     ? `<b>Peak day</b> · ${dayLabel(peak.d)} · ${money(peak.amt)}`
     : "No spending in the last 14 days";
 
   const barsHtml = strip
     .map((s) => {
-      const h = stripMax > 0 && s.amt > 0 ? Math.max((s.amt / stripMax) * 100, 6) : 0;
+      const h =
+        stripMax > 0 && s.amt > 0 ? Math.max((s.amt / stripMax) * 100, 6) : 0;
       return `<button type="button" class="ins-bar${s.today ? " is-today" : ""}${s.amt === stripMax && stripMax > 0 ? " is-peak" : ""}${s.amt === 0 ? " is-zero" : ""}"
         data-read="<b>${dayLabel(s.d)}</b> · ${s.amt > 0 ? money(s.amt) : "No spending"}"
         aria-label="${dayLabel(s.d)}: ${s.amt > 0 ? money(s.amt) : "no spending"}">
@@ -1161,7 +1180,10 @@ function renderInsights() {
   // ── Hero: category mix ──────────────────────────────
   const mixHtml = monthCats.length
     ? `<div class="ins-seg" role="img" aria-label="This month by category">${monthCats
-        .map(([c, a]) => `<span style="flex:${a};background:${catVar(c)}" title="${CAT[ck(c)].label}"></span>`)
+        .map(
+          ([c, a]) =>
+            `<span style="flex:${a};background:${catVar(c)}" title="${CAT[ck(c)].label}"></span>`,
+        )
         .join("")}</div>
       <ul class="ins-legend">${monthCats
         .slice(0, 3)
@@ -1279,7 +1301,10 @@ function renderInsights() {
       sub: `of all spending went to <b>${info.label}</b>`,
       text: `Most of your money went into <b>${info.label}</b> - about <b>${pct}%</b> of total spend.`,
       viz: `<div class="ins-seg ins-seg-lg" role="img" aria-label="Spending by category">${allCats
-        .map(([c, a]) => `<span class="${c === topKey ? "is-top" : ""}" style="flex:${a};background:${catVar(c)}" title="${CAT[ck(c)].label}"></span>`)
+        .map(
+          ([c, a]) =>
+            `<span class="${c === topKey ? "is-top" : ""}" style="flex:${a};background:${catVar(c)}" title="${CAT[ck(c)].label}"></span>`,
+        )
         .join("")}</div>`,
       tip: `Check your ${info.label} expenses - can you cut back?`,
       detail: () => {
@@ -1296,7 +1321,12 @@ function renderInsights() {
           )
           .join("");
         const topRows = topItems
-          .map((e) => kvRow(`${escapeHtml(e.desc)} <small>${formatDate(e.date)}</small>`, `<b>${money(e.amount)}</b>`))
+          .map((e) =>
+            kvRow(
+              `${escapeHtml(e.desc)} <small>${formatDate(e.date)}</small>`,
+              `<b>${money(e.amount)}</b>`,
+            ),
+          )
           .join("");
         return (
           section("All categories", rows(catRows, "No category data")) +
@@ -1319,15 +1349,31 @@ function renderInsights() {
 
     cards.push({
       id: "weekly",
-      accent: same ? "var(--primary)" : increased ? "var(--danger)" : "var(--success)",
-      icon: same ? "ph-bold ph-arrows-left-right" : increased ? "ph-bold ph-trend-up" : "ph-bold ph-trend-down",
-      title: same ? "Spending consistent" : increased ? "Spending increased" : "Spending decreased",
+      accent: same
+        ? "var(--primary)"
+        : increased
+          ? "var(--danger)"
+          : "var(--success)",
+      icon: same
+        ? "ph-bold ph-arrows-left-right"
+        : increased
+          ? "ph-bold ph-trend-up"
+          : "ph-bold ph-trend-down",
+      title: same
+        ? "Spending consistent"
+        : increased
+          ? "Spending increased"
+          : "Spending decreased",
       metric:
         weekPct === null
           ? big(thisWeek)
           : `<span class="ins-metric-dir">${same ? "" : increased ? "+" : "−"}</span>${weekPct}<span class="ins-unit">%</span>`,
-      metricTone: weekPct === null || same ? "" : increased ? "is-up" : "is-down",
-      sub: weekPct === null ? "spent in the last 7 days" : "vs the previous 7 days",
+      metricTone:
+        weekPct === null || same ? "" : increased ? "is-up" : "is-down",
+      sub:
+        weekPct === null
+          ? "spent in the last 7 days"
+          : "vs the previous 7 days",
       text: same
         ? `Your spending stayed about the same this week at <b>${money(thisWeek)}</b>.`
         : increased
@@ -1337,14 +1383,23 @@ function renderInsights() {
           <div class="ins-vs-row"><span class="ins-vs-lbl">This week</span><div class="ins-vs-track"><div class="ins-vs-fill now" style="width:${(thisWeek / maxWeek) * 100}%"></div></div><span class="ins-vs-val">${fmtCompact(thisWeek)}</span></div>
           <div class="ins-vs-row"><span class="ins-vs-lbl">Last week</span><div class="ins-vs-track"><div class="ins-vs-fill prev" style="width:${(lastWeek / maxWeek) * 100}%"></div></div><span class="ins-vs-val">${fmtCompact(lastWeek)}</span></div>
         </div>`,
-      tip: increased ? "Spending is up - try to cut back this week." : "Great work - spending is down!",
+      tip: increased
+        ? "Spending is up - try to cut back this week."
+        : "Great work - spending is down!",
       detail: () => {
-        const thisAvg = thisWeekItems.length ? thisWeek / Math.max(new Set(thisWeekItems.map((e) => e.date)).size, 1) : 0;
+        const thisAvg = thisWeekItems.length
+          ? thisWeek /
+            Math.max(new Set(thisWeekItems.map((e) => e.date)).size, 1)
+          : 0;
         const dayRows = Object.entries(dayMap)
           .sort()
           .map(([date, amt]) =>
             barRow({
-              label: dateOf(date).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" }),
+              label: dateOf(date).toLocaleDateString("en-US", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+              }),
               pct: ((amt / maxDay) * 100).toFixed(0),
               val: money(amt),
               minw: 80,
@@ -1355,9 +1410,19 @@ function renderInsights() {
           pills([
             pill("This week", money(thisWeek)),
             pill("Last week", money(lastWeek)),
-            pill("Change", weekPct === null ? "-" : `${weekDiff > 0 ? "+" : weekDiff < 0 ? "−" : ""}${weekPct}%`, same ? "" : weekDiff > 0 ? "var(--danger)" : "var(--success)"),
+            pill(
+              "Change",
+              weekPct === null
+                ? "-"
+                : `${weekDiff > 0 ? "+" : weekDiff < 0 ? "−" : ""}${weekPct}%`,
+              same ? "" : weekDiff > 0 ? "var(--danger)" : "var(--success)",
+            ),
             pill("Daily avg", money(thisAvg)),
-          ]) + section("This week, day by day", rows(dayRows, "No spending this week"))
+          ]) +
+          section(
+            "This week, day by day",
+            rows(dayRows, "No spending this week"),
+          )
         );
       },
     });
@@ -1368,7 +1433,8 @@ function renderInsights() {
     const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
     const max = sorted[0];
     const top5 = sorted.slice(0, 5);
-    const totalPct = grandTotal > 0 ? ((max.amount / grandTotal) * 100).toFixed(1) : 0;
+    const totalPct =
+      grandTotal > 0 ? ((max.amount / grandTotal) * 100).toFixed(1) : 0;
     const info = CAT[ck(max.cat)];
 
     cards.push({
@@ -1398,8 +1464,12 @@ function renderInsights() {
           )
           .join("");
         return (
-          pills([pill("Amount", money(max.amount)), pill("Date", formatDate(max.date)), pill("Category", info.label), pill("% of total", `${totalPct}%`)]) +
-          section("Top 5 biggest expenses", rows(r, "None yet"))
+          pills([
+            pill("Amount", money(max.amount)),
+            pill("Date", formatDate(max.date)),
+            pill("Category", info.label),
+            pill("% of total", `${totalPct}%`),
+          ]) + section("Top 5 biggest expenses", rows(r, "None yet"))
         );
       },
     });
@@ -1440,7 +1510,10 @@ function renderInsights() {
           </div>`,
         )
         .join("")}</div>`,
-      tip: l30avg > 500 ? "Daily spending is high - track small costs too." : "Daily spending looks under control.",
+      tip:
+        l30avg > 500
+          ? "Daily spending is high - track small costs too."
+          : "Daily spending looks under control.",
       detail: () => {
         const wkRows = wk
           .map((a, i) =>
@@ -1454,7 +1527,12 @@ function renderInsights() {
           )
           .join("");
         return (
-          pills([pill("Daily avg", money(l30avg)), pill("30-day total", money(l30total)), pill("Active days", l30days), pill("Projected / mo", money(l30avg * 30))]) +
+          pills([
+            pill("Daily avg", money(l30avg)),
+            pill("30-day total", money(l30total)),
+            pill("Active days", l30days),
+            pill("Projected / mo", money(l30avg * 30)),
+          ]) +
           section("Weekly spending (last 30 days)", rows(wkRows, "No data"))
         );
       },
@@ -1493,17 +1571,33 @@ function renderInsights() {
         </div>`,
       tip: "Review this recurring expense - is it still necessary?",
       detail: () => {
-        const recent = recItems.slice(0, 5).map((e) => kvRow(formatDate(e.date), `<b>${money(e.amount)}</b>`)).join("");
+        const recent = recItems
+          .slice(0, 5)
+          .map((e) => kvRow(formatDate(e.date), `<b>${money(e.amount)}</b>`))
+          .join("");
         const all = recList
           .slice(0, 5)
           .map(([desc, count]) => {
-            const total = sum(expenses.filter((e) => e.desc.toLowerCase().trim() === desc));
-            return kvRow(`<b>${escapeHtml(desc)}</b> <small>×${count}</small>`, money(total));
+            const total = sum(
+              expenses.filter((e) => e.desc.toLowerCase().trim() === desc),
+            );
+            return kvRow(
+              `<b>${escapeHtml(desc)}</b> <small>×${count}</small>`,
+              money(total),
+            );
           })
           .join("");
         return (
-          pills([pill("Occurrences", `${recItems.length}×`), pill("Total spent", money(recAmt)), pill("Avg per time", money(recAvg)), pill("Yearly est.", money(recAvg * 12))]) +
-          section(`Recent - "${escapeHtml(recurring[0])}"`, rows(recent, "None yet")) +
+          pills([
+            pill("Occurrences", `${recItems.length}×`),
+            pill("Total spent", money(recAmt)),
+            pill("Avg per time", money(recAvg)),
+            pill("Yearly est.", money(recAvg * 12)),
+          ]) +
+          section(
+            `Recent - "${escapeHtml(recurring[0])}"`,
+            rows(recent, "None yet"),
+          ) +
           section("All recurring expenses", rows(all, "None yet"))
         );
       },
@@ -1512,7 +1606,10 @@ function renderInsights() {
 
   // ── Render ──────────────────────────────────────────
   const n = cards.length;
-  const spans = { 1: [12], 2: [6, 6], 3: [7, 5, 12], 4: [7, 5, 6, 6], 5: [7, 5, 4, 4, 4] }[n] || [];
+  const spans =
+    { 1: [12], 2: [6, 6], 3: [7, 5, 12], 4: [7, 5, 6, 6], 5: [7, 5, 4, 4, 4] }[
+      n
+    ] || [];
 
   const cardsHtml = cards
     .map(
@@ -1544,7 +1641,9 @@ function renderInsights() {
   const spark = container.querySelector(".ins-spark");
   if (spark && read) {
     const setRead = (btn) => {
-      spark.querySelectorAll(".ins-bar.is-active").forEach((b) => b.classList.remove("is-active"));
+      spark
+        .querySelectorAll(".ins-bar.is-active")
+        .forEach((b) => b.classList.remove("is-active"));
       if (btn) {
         btn.classList.add("is-active");
         read.innerHTML = btn.dataset.read;
@@ -1565,15 +1664,21 @@ function renderInsights() {
     const toggle = (e) => {
       if (e.target.closest("a")) return;
       const isOpen = card.classList.contains("ins-open");
-      container.querySelectorAll(".ins-expandable.ins-open").forEach((other) => {
-        if (other !== card) {
-          other.classList.remove("ins-open");
-          other.setAttribute("aria-expanded", "false");
-        }
-      });
+      container
+        .querySelectorAll(".ins-expandable.ins-open")
+        .forEach((other) => {
+          if (other !== card) {
+            other.classList.remove("ins-open");
+            other.setAttribute("aria-expanded", "false");
+          }
+        });
       card.classList.toggle("ins-open", !isOpen);
       card.setAttribute("aria-expanded", String(!isOpen));
-      if (!isOpen) setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+      if (!isOpen)
+        setTimeout(
+          () => card.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+          80,
+        );
     };
     card.addEventListener("click", toggle);
     card.addEventListener("keydown", (e) => {
@@ -1995,7 +2100,10 @@ function renderWeeklyChart() {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { font: { size: 11, family: "Figtree" }, color: defs.tickColor },
+          ticks: {
+            font: { size: 11, family: "Figtree" },
+            color: defs.tickColor,
+          },
           border: { display: false },
         },
         y: {
@@ -2055,12 +2163,10 @@ function updateStorageStats() {
       lsSize += k.length + (localStorage.getItem(k) || "").length;
     }
   }
-  $id("usage-ls").textContent =
-    (lsSize / 1024).toFixed(2) + " KB";
+  $id("usage-ls").textContent = (lsSize / 1024).toFixed(2) + " KB";
 
   // Load saved budget value into field
-  $id("budget-input").value =
-    localStorage.getItem("ft_budget") || "";
+  $id("budget-input").value = localStorage.getItem("ft_budget") || "";
 }
 
 // =====================================================
@@ -2280,9 +2386,7 @@ $id("export-json").addEventListener("click", () => {
 
 const exportModal = $id("export-modal");
 const exportPeriodSelect = $id("export-period-select");
-const exportCustomDatesWrap = $id(
-  "export-custom-dates-wrap",
-);
+const exportCustomDatesWrap = $id("export-custom-dates-wrap");
 const exportStartDate = $id("export-start-date");
 const exportEndDate = $id("export-end-date");
 const exportCatSelect = $id("export-cat-select");
@@ -2578,12 +2682,10 @@ function generateCustomPDFReport(dataset) {
       doc.text(`Page ${i} of ${pageCount}`, pw / 2, ph - 14, {
         align: "center",
       });
-      doc
-        .setTextColor(...BLUE)
-        .textWithLink("AR.dev", pw - mr, ph - 14, {
-          url: "https://ayushrathour.site",
-          align: "right",
-        });
+      doc.setTextColor(...BLUE).textWithLink("AR.dev", pw - mr, ph - 14, {
+        url: "https://ayushrathour.site",
+        align: "right",
+      });
     }
 
     doc.save("FinTrack_Expenses_Filtered.pdf");
@@ -2813,8 +2915,7 @@ $id("budget-input").addEventListener("input", (e) => {
 // SHARE SUMMARY
 // =====================================================
 
-$id("share-summary")
-  .addEventListener("click", shareMonthlySummary);
+$id("share-summary").addEventListener("click", shareMonthlySummary);
 
 // =====================================================
 // PIN SYSTEM
@@ -2970,8 +3071,7 @@ async function processPIN() {
     updatePinDots();
     pinMode = "confirm_set";
     $id("pin-title").textContent = "Confirm PIN";
-    $id("pin-subtitle").textContent =
-      "Re-enter new PIN to confirm";
+    $id("pin-subtitle").textContent = "Re-enter new PIN to confirm";
     showPinMsg("");
     return;
   }
@@ -2991,8 +3091,7 @@ async function processPIN() {
       updatePinDots();
       pinMode = "set";
       $id("pin-title").textContent = "Set New PIN";
-      $id("pin-subtitle").textContent =
-        "Enter a new 4-digit PIN";
+      $id("pin-subtitle").textContent = "Enter a new 4-digit PIN";
     }
     return;
   }
@@ -3010,8 +3109,7 @@ async function processPIN() {
       updatePinDots();
       pinMode = "set";
       $id("pin-title").textContent = "Set New PIN";
-      $id("pin-subtitle").textContent =
-        "Enter a new 4-digit PIN";
+      $id("pin-subtitle").textContent = "Enter a new 4-digit PIN";
       showPinMsg("");
     } else {
       attempts++;
@@ -3116,10 +3214,7 @@ function resetIdle() {
   clearTimeout(idleTimer);
   if (AUTO_LOCK === 0) return;
   idleTimer = setTimeout(() => {
-    if (
-      getPIN() &&
-      $id("pin-overlay").style.display === "none"
-    ) {
+    if (getPIN() && $id("pin-overlay").style.display === "none") {
       try {
         sessionStorage.removeItem("ft_unlocked");
       } catch (_) {}

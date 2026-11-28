@@ -12,11 +12,36 @@
   const page = body.dataset.page || "home";
 
   const NAV = [
-    { id: "home", href: "index.html", label: "Dashboard", icon: "ph-squares-four" },
-    { id: "transactions", href: "transactions.html", label: "Transactions", icon: "ph-receipt" },
-    { id: "insights", href: "insights.html", label: "Insights", icon: "ph-lightbulb" },
-    { id: "analytics", href: "analytics.html", label: "Analytics", icon: "ph-chart-line" },
-    { id: "settings", href: "settings.html", label: "Settings", icon: "ph-gear-six" },
+    {
+      id: "home",
+      href: "index.html",
+      label: "Dashboard",
+      icon: "ph-squares-four",
+    },
+    {
+      id: "transactions",
+      href: "transactions.html",
+      label: "Transactions",
+      icon: "ph-receipt",
+    },
+    {
+      id: "insights",
+      href: "insights.html",
+      label: "Insights",
+      icon: "ph-lightbulb",
+    },
+    {
+      id: "analytics",
+      href: "analytics.html",
+      label: "Analytics",
+      icon: "ph-chart-line",
+    },
+    {
+      id: "settings",
+      href: "settings.html",
+      label: "Settings",
+      icon: "ph-gear-six",
+    },
   ];
 
   const logo = () =>
@@ -24,9 +49,10 @@
 
   const navLinks = (cls) =>
     NAV.map(
-      (n) => `<a class="${cls}${n.id === page ? " active" : ""}" href="${n.href}" title="${n.label}"${
-        n.id === page ? ' aria-current="page"' : ""
-      }><i class="ph-duotone ${n.icon}"></i><span>${n.label}</span></a>`,
+      (n) =>
+        `<a class="${cls}${n.id === page ? " active" : ""}" href="${n.href}" title="${n.label}"${
+          n.id === page ? ' aria-current="page"' : ""
+        }><i class="ph-duotone ${n.icon}"></i><span>${n.label}</span></a>`,
     ).join("");
 
   const longDate = new Date().toLocaleDateString("en-IN", {
@@ -129,7 +155,10 @@
             <div class="cat-grid" id="cat-grid" role="group" aria-labelledby="cat-label">
               ${cats
                 .map(
-                  ([k, ic, lb], i) => `<button type="button" class="cat-btn${i === 0 ? " active" : ""}" data-cat="${k}">
+                  (
+                    [k, ic, lb],
+                    i,
+                  ) => `<button type="button" class="cat-btn${i === 0 ? " active" : ""}" data-cat="${k}">
                     <span class="cat-btn-icon cat-${k}"><i class="ph-duotone ${ic}"></i></span>
                     <span class="cat-btn-label">${lb}</span></button>`,
                 )
@@ -265,7 +294,9 @@
       document.getElementById("exp-amount").value = "";
       document.getElementById("exp-date").value = today();
       document.getElementById("desc-counter").textContent = "";
-      document.querySelectorAll(".cat-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document
+        .querySelectorAll(".cat-btn")
+        .forEach((b, i) => b.classList.toggle("active", i === 0));
       activeCategory = "food";
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -286,15 +317,26 @@
     // "n" opens a new expense from anywhere (not while typing)
     const t = e.target;
     const typing = t && /^(input|textarea|select)$/i.test(t.tagName);
-    const pinOpen = document.getElementById("pin-overlay").style.display !== "none";
-    if (e.key === "n" && !typing && !pinOpen && !e.metaKey && !e.ctrlKey && !e.altKey && sheet.hidden) {
+    const pinOpen =
+      document.getElementById("pin-overlay").style.display !== "none";
+    if (
+      e.key === "n" &&
+      !typing &&
+      !pinOpen &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      sheet.hidden
+    ) {
       e.preventDefault();
       window.openSheet();
     }
 
     // Keep Tab inside the open sheet
     if (e.key === "Tab" && !sheet.hidden) {
-      const f = [...sheet.querySelectorAll("button, input, select, a[href]")].filter((x) => !x.disabled && x.offsetParent !== null);
+      const f = [
+        ...sheet.querySelectorAll("button, input, select, a[href]"),
+      ].filter((x) => !x.disabled && x.offsetParent !== null);
       if (!f.length) return;
       const first = f[0];
       const last = f[f.length - 1];
@@ -311,7 +353,8 @@
   /* ---------------- Lock now ---------------- */
   document.getElementById("lock-now").addEventListener("click", () => {
     if (!localStorage.getItem("userPIN")) {
-      if (typeof showToast === "function") showToast("Set a PIN in Settings to use the lock.", "info");
+      if (typeof showToast === "function")
+        showToast("Set a PIN in Settings to use the lock.", "info");
       return;
     }
     try {

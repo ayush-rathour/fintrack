@@ -8,14 +8,35 @@
   if (document.body.dataset.page !== "home") return;
 
   const $ = (id) => document.getElementById(id);
-  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
   const now = new Date();
   const view = { y: now.getFullYear(), m: now.getMonth() };
-  const isCurrent = () => view.y === now.getFullYear() && view.m === now.getMonth();
+  const isCurrent = () =>
+    view.y === now.getFullYear() && view.m === now.getMonth();
   const daysInMonth = () => new Date(view.y, view.m + 1, 0).getDate();
-  const inr = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-  const compact = (n) => (n >= 100000 ? "₹" + (n / 100000).toFixed(1).replace(/\.0$/, "") + "L" : n >= 1000 ? "₹" + (n / 1000).toFixed(1).replace(/\.0$/, "") + "K" : "₹" + Math.round(n));
-  const budgetValue = () => parseFloat(localStorage.getItem("ft_budget") || "0") || 0;
+  const inr = (n) =>
+    "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+  const compact = (n) =>
+    n >= 100000
+      ? "₹" + (n / 100000).toFixed(1).replace(/\.0$/, "") + "L"
+      : n >= 1000
+        ? "₹" + (n / 1000).toFixed(1).replace(/\.0$/, "") + "K"
+        : "₹" + Math.round(n);
+  const budgetValue = () =>
+    parseFloat(localStorage.getItem("ft_budget") || "0") || 0;
 
   function monthData() {
     return expenses.filter((e) => {
@@ -68,12 +89,24 @@
     data.forEach((e) => (by[e.cat] = (by[e.cat] || 0) + e.amount));
     let rows = Object.entries(by)
       .sort((a, b) => b[1] - a[1])
-      .map(([cat, amt]) => ({ cat, amt, label: CAT[cat]?.label || cat, link: true }));
+      .map(([cat, amt]) => ({
+        cat,
+        amt,
+        label: CAT[cat]?.label || cat,
+        link: true,
+      }));
     if (rows.length > 5) {
       const rest = rows.slice(4);
-      rows = rows.slice(0, 4).concat([
-        { cat: "other", amt: rest.reduce((s, r) => s + r.amt, 0), label: `${rest.length} more categories`, link: false },
-      ]);
+      rows = rows
+        .slice(0, 4)
+        .concat([
+          {
+            cat: "other",
+            amt: rest.reduce((s, r) => s + r.amt, 0),
+            label: `${rest.length} more categories`,
+            link: false,
+          },
+        ]);
     }
 
     const H = rows.length * ROW_H;
@@ -104,7 +137,9 @@
         const pct = Math.round((r.amt / total) * 100);
         const inner = `<span class="ft-name">${r.label}</span><span class="ft-amt">${inr(r.amt)}</span><span class="ft-pct">${pct}%</span>`;
         return `<li style="--c:var(--c-${r.cat})" data-i="${i}">${
-          r.link ? `<a href="transactions.html?cat=${r.cat}">${inner}</a>` : `<div>${inner}</div>`
+          r.link
+            ? `<a href="transactions.html?cat=${r.cat}">${inner}</a>`
+            : `<div>${inner}</div>`
         }</li>`;
       })
       .join("");
@@ -120,12 +155,19 @@
       const on = () => flow.setAttribute("data-active", li.dataset.i);
       li.addEventListener("pointerenter", on);
       li.addEventListener("focusin", on);
-      li.addEventListener("pointerleave", () => flow.removeAttribute("data-active"));
-      li.addEventListener("focusout", () => flow.removeAttribute("data-active"));
+      li.addEventListener("pointerleave", () =>
+        flow.removeAttribute("data-active"),
+      );
+      li.addEventListener("focusout", () =>
+        flow.removeAttribute("data-active"),
+      );
     });
     const style = document.createElement("style");
     style.textContent = rows
-      .map((_, i) => `.flow[data-active="${i}"] .rib:not([data-i="${i}"]){opacity:.16}.flow[data-active="${i}"] .flow-targets li:not([data-i="${i}"]){opacity:.45}`)
+      .map(
+        (_, i) =>
+          `.flow[data-active="${i}"] .rib:not([data-i="${i}"]){opacity:.16}.flow[data-active="${i}"] .flow-targets li:not([data-i="${i}"]){opacity:.45}`,
+      )
       .join("");
     flow.prepend(style);
 
@@ -153,8 +195,13 @@
     const C = 2 * Math.PI * R;
     const ring = $("brief-ring");
     ring.style.strokeDasharray = `${(C * ringPct).toFixed(1)} ${C.toFixed(1)}`;
-    ring.setAttribute("class", "ring-fg" + (over ? " is-over" : warn ? " is-warn" : ""));
-    $("brief-ring-num").textContent = budget ? Math.round((spent / budget) * 100) + "%" : `${day}`;
+    ring.setAttribute(
+      "class",
+      "ring-fg" + (over ? " is-over" : warn ? " is-warn" : ""),
+    );
+    $("brief-ring-num").textContent = budget
+      ? Math.round((spent / budget) * 100) + "%"
+      : `${day}`;
     $("brief-ring-cap").textContent = budget ? "of budget" : `of ${dim} days`;
 
     let head;
@@ -172,9 +219,16 @@
         head = `You used ${p}% of your budget in ${MONTHS[view.m]}.`;
       }
       const expected = day / dim;
-      if (over) { status = `Over by ${inr(spent - budget)}`; tone = "bad"; }
-      else if (spent / budget > expected + 0.08 && isCurrent()) { status = "Ahead of pace"; tone = "warn"; }
-      else { status = isCurrent() ? "On track" : "Within budget"; tone = "good"; }
+      if (over) {
+        status = `Over by ${inr(spent - budget)}`;
+        tone = "bad";
+      } else if (spent / budget > expected + 0.08 && isCurrent()) {
+        status = "Ahead of pace";
+        tone = "warn";
+      } else {
+        status = isCurrent() ? "On track" : "Within budget";
+        tone = "good";
+      }
     } else {
       head = `You've spent ${inr(spent)} across ${data.length} expense${data.length !== 1 ? "s" : ""}.`;
       status = "No budget set";
@@ -209,7 +263,10 @@
       if (d <= last) vals[d - 1] += e.amount;
     });
     const peak = Math.max(...vals);
-    $("trend-peak").textContent = peak > 0 ? `Peak ${inr(peak)} on ${vals.indexOf(peak) + 1} ${MONTHS[view.m].slice(0, 3)}` : "No spending yet";
+    $("trend-peak").textContent =
+      peak > 0
+        ? `Peak ${inr(peak)} on ${vals.indexOf(peak) + 1} ${MONTHS[view.m].slice(0, 3)}`
+        : "No spending yet";
 
     const W = host.clientWidth || 520;
     const H = 230;
@@ -218,9 +275,17 @@
       host.innerHTML = `<div class="trend-empty">Daily spending will draw here.</div>`;
       return;
     }
-    const nice = (v) => { const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+    const nice = (v) => {
+      const p = Math.pow(10, Math.floor(Math.log10(v)));
+      const n = v / p;
+      return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+    };
     const yMax = nice(peak * 1.12);
-    const x = (i) => pad.l + (last === 1 ? (W - pad.l - pad.r) / 2 : (i / (last - 1)) * (W - pad.l - pad.r));
+    const x = (i) =>
+      pad.l +
+      (last === 1
+        ? (W - pad.l - pad.r) / 2
+        : (i / (last - 1)) * (W - pad.l - pad.r));
     const y = (v) => pad.t + (1 - v / yMax) * (H - pad.t - pad.b);
     const pts = vals.map((v, i) => [x(i), y(v)]);
 
@@ -238,9 +303,14 @@
         return `<line class="tg" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="tl" x="${pad.l - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${compact(v)}</text>`;
       })
       .join("");
-    const xs = [...new Set([1, Math.ceil(last / 3), Math.ceil((last * 2) / 3), last])];
+    const xs = [
+      ...new Set([1, Math.ceil(last / 3), Math.ceil((last * 2) / 3), last]),
+    ];
     const xl = xs
-      .map((d) => `<text class="tl" x="${x(d - 1).toFixed(1)}" y="${H - 8}" text-anchor="${d === 1 ? "start" : d === last ? "end" : "middle"}">${d}</text>`)
+      .map(
+        (d) =>
+          `<text class="tl" x="${x(d - 1).toFixed(1)}" y="${H - 8}" text-anchor="${d === 1 ? "start" : d === last ? "end" : "middle"}">${d}</text>`,
+      )
       .join("");
 
     host.innerHTML = `<svg class="trend-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily spending this month">
@@ -296,10 +366,13 @@
     const pct = Math.min((spent / budget) * 100, 100);
     const fill = $("budget-bar-fill");
     fill.style.width = pct + "%";
-    fill.className = "budget-fill" + (spent > budget ? " budget-over" : pct >= 80 ? " budget-warn" : "");
+    fill.className =
+      "budget-fill" +
+      (spent > budget ? " budget-over" : pct >= 80 ? " budget-warn" : "");
     const lbl = $("budget-bar-label");
     const rem = budget - spent;
-    lbl.textContent = rem >= 0 ? `${Math.round(pct)}% used` : `${inr(-rem)} over`;
+    lbl.textContent =
+      rem >= 0 ? `${Math.round(pct)}% used` : `${inr(-rem)} over`;
     $("bud-total").textContent = inr(budget);
     $("bud-left").textContent = rem >= 0 ? inr(rem) : "−" + inr(-rem);
     $("bud-left").className = "bud-num " + (rem >= 0 ? "pos" : "neg");
@@ -308,7 +381,10 @@
   /* ---------------- KPI: biggest expense ---------------- */
   function renderKpi() {
     const data = monthData();
-    const big = data.reduce((m, e) => (!m || e.amount > m.amount ? e : m), null);
+    const big = data.reduce(
+      (m, e) => (!m || e.amount > m.amount ? e : m),
+      null,
+    );
     $("kpi-big").textContent = big ? inr(big.amount) : "–";
     $("kpi-big-sub").textContent = big ? big.desc : "Nothing logged yet";
   }

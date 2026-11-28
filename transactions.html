@@ -2,28 +2,48 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <script>
       try {
-        document.documentElement.setAttribute("data-theme", localStorage.getItem("ft_theme") || "dark");
+        document.documentElement.setAttribute(
+          "data-theme",
+          localStorage.getItem("ft_theme") || "dark",
+        );
       } catch (e) {}
     </script>
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q1SS7DRZ5G"></script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-Q1SS7DRZ5G"
+    ></script>
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
+      function gtag() {
+        dataLayer.push(arguments);
+      }
       gtag("js", new Date());
       gtag("config", "G-Q1SS7DRZ5G");
     </script>
     <title>Transactions | FinTrack</title>
-    <meta name="description" content="Search, sort and filter every expense you have recorded in FinTrack." />
+    <meta
+      name="description"
+      content="Search, sort and filter every expense you have recorded in FinTrack."
+    />
     <meta name="author" content="Ayush Rathour - AR.dev" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="FinTrack - Free Expense Tracker PWA" />
-    <meta property="og:description" content="Track your expenses offline. Smart insights, PIN lock, PDF export, and beautiful charts. No login required. Your expense data stays on your device." />
-    <meta property="og:image" content="https://ayushrathour.site/fintrack_icon.png" />
+    <meta
+      property="og:description"
+      content="Track your expenses offline. Smart insights, PIN lock, PDF export, and beautiful charts. No login required. Your expense data stays on your device."
+    />
+    <meta
+      property="og:image"
+      content="https://ayushrathour.site/fintrack_icon.png"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
     <meta name="twitter:creator" content="@ayushrathour" />
@@ -32,60 +52,156 @@
     <meta name="theme-color" content="#060a14" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="apple-mobile-web-app-title" content="FinTrack" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css"
+    />
 
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="manifest" href="manifest.json" />
   </head>
-  <body data-page="transactions" data-title="Transactions" data-sub="Every expense you have recorded">
+  <body
+    data-page="transactions"
+    data-title="Transactions"
+    data-sub="Every expense you have recorded"
+  >
     <main id="page">
       <div class="toolbar">
         <div class="search-field">
           <i class="ph-duotone ph-magnifying-glass"></i>
-          <input type="search" id="search-input" placeholder="Search description, amount or date" aria-label="Search expenses" />
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search description, amount or date"
+            aria-label="Search expenses"
+          />
         </div>
-        <div class="filter-bar" role="group" aria-label="Sort and filter expenses">
-          <button type="button" class="sort-btn active" data-sort="date-desc" title="Sort by date">
-            <i class="ph-duotone ph-calendar-blank"></i><span>Date</span><i class="ph-bold ph-sort-descending sort-icon"></i>
+        <div
+          class="filter-bar"
+          role="group"
+          aria-label="Sort and filter expenses"
+        >
+          <button
+            type="button"
+            class="sort-btn active"
+            data-sort="date-desc"
+            title="Sort by date"
+          >
+            <i class="ph-duotone ph-calendar-blank"></i><span>Date</span
+            ><i class="ph-bold ph-sort-descending sort-icon"></i>
           </button>
-          <button type="button" class="sort-btn" data-sort="amount-desc" title="Sort by amount">
-            <i class="ph-duotone ph-currency-inr"></i><span>Amount</span><i class="ph-bold ph-sort-descending sort-icon"></i>
+          <button
+            type="button"
+            class="sort-btn"
+            data-sort="amount-desc"
+            title="Sort by amount"
+          >
+            <i class="ph-duotone ph-currency-inr"></i><span>Amount</span
+            ><i class="ph-bold ph-sort-descending sort-icon"></i>
           </button>
           <div class="cat-filter-wrap">
-            <button type="button" class="sort-btn cat-filter-btn" id="cat-filter-btn" title="Filter by category" aria-haspopup="true">
-              <i class="ph-duotone ph-tag"></i><span id="cat-filter-label">Category</span><i class="ph-bold ph-caret-down sort-icon" id="cat-chevron"></i>
+            <button
+              type="button"
+              class="sort-btn cat-filter-btn"
+              id="cat-filter-btn"
+              title="Filter by category"
+              aria-haspopup="true"
+            >
+              <i class="ph-duotone ph-tag"></i
+              ><span id="cat-filter-label">Category</span
+              ><i class="ph-bold ph-caret-down sort-icon" id="cat-chevron"></i>
             </button>
             <div class="cat-dropdown" id="cat-dropdown" style="display: none">
-              <button type="button" class="cat-drop-item active" data-filter="all"><i class="ph-duotone ph-dots-nine"></i> All categories</button>
-                <button type="button" class="cat-drop-item" data-filter="food"><i class="ph-duotone ph-fork-knife"></i> Food &amp; Dining</button>
-                <button type="button" class="cat-drop-item" data-filter="travel"><i class="ph-duotone ph-car"></i> Travel</button>
-                <button type="button" class="cat-drop-item" data-filter="shopping"><i class="ph-duotone ph-shopping-bag"></i> Shopping</button>
-                <button type="button" class="cat-drop-item" data-filter="health"><i class="ph-duotone ph-heartbeat"></i> Health</button>
-                <button type="button" class="cat-drop-item" data-filter="entertainment"><i class="ph-duotone ph-game-controller"></i> Entertainment</button>
-                <button type="button" class="cat-drop-item" data-filter="bills"><i class="ph-duotone ph-receipt"></i> Bills</button>
-                <button type="button" class="cat-drop-item" data-filter="education"><i class="ph-duotone ph-book-open"></i> Education</button>
-                <button type="button" class="cat-drop-item" data-filter="other"><i class="ph-duotone ph-dots-nine"></i> Other</button>
+              <button
+                type="button"
+                class="cat-drop-item active"
+                data-filter="all"
+              >
+                <i class="ph-duotone ph-dots-nine"></i> All categories
+              </button>
+              <button type="button" class="cat-drop-item" data-filter="food">
+                <i class="ph-duotone ph-fork-knife"></i> Food &amp; Dining
+              </button>
+              <button type="button" class="cat-drop-item" data-filter="travel">
+                <i class="ph-duotone ph-car"></i> Travel
+              </button>
+              <button
+                type="button"
+                class="cat-drop-item"
+                data-filter="shopping"
+              >
+                <i class="ph-duotone ph-shopping-bag"></i> Shopping
+              </button>
+              <button type="button" class="cat-drop-item" data-filter="health">
+                <i class="ph-duotone ph-heartbeat"></i> Health
+              </button>
+              <button
+                type="button"
+                class="cat-drop-item"
+                data-filter="entertainment"
+              >
+                <i class="ph-duotone ph-game-controller"></i> Entertainment
+              </button>
+              <button type="button" class="cat-drop-item" data-filter="bills">
+                <i class="ph-duotone ph-receipt"></i> Bills
+              </button>
+              <button
+                type="button"
+                class="cat-drop-item"
+                data-filter="education"
+              >
+                <i class="ph-duotone ph-book-open"></i> Education
+              </button>
+              <button type="button" class="cat-drop-item" data-filter="other">
+                <i class="ph-duotone ph-dots-nine"></i> Other
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <section class="card list-card" aria-label="All expenses">
-        <div class="list-meta"><span id="list-count">0 expenses</span><span>Total <b id="list-sum">₹0.00</b></span></div>
-        <div class="list-head" aria-hidden="true"><span></span><span>Description</span><span>Category</span><span>Date</span><span>Amount</span><span></span></div>
+        <div class="list-meta">
+          <span id="list-count">0 expenses</span
+          ><span>Total <b id="list-sum">₹0.00</b></span>
+        </div>
+        <div class="list-head" aria-hidden="true">
+          <span></span><span>Description</span><span>Category</span
+          ><span>Date</span><span>Amount</span><span></span>
+        </div>
         <ul id="expense-list" class="expense-list" role="list"></ul>
         <div id="empty-state" class="empty-state">
-          <div class="empty-icon-wrap"><i class="ph-duotone ph-receipt"></i></div>
+          <div class="empty-icon-wrap">
+            <i class="ph-duotone ph-receipt"></i>
+          </div>
           <p id="empty-title">No expenses yet</p>
-          <small id="empty-text">Add your first expense and your month starts to take shape.</small>
-          <button type="button" class="btn btn-primary" id="empty-add" data-open-sheet><i class="ph-bold ph-plus"></i> Add expense</button>
+          <small id="empty-text"
+            >Add your first expense and your month starts to take shape.</small
+          >
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="empty-add"
+            data-open-sheet
+          >
+            <i class="ph-bold ph-plus"></i> Add expense
+          </button>
         </div>
       </section>
     </main>
@@ -93,7 +209,9 @@
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("service-worker.js").catch((e) => console.error("SW failed", e));
+          navigator.serviceWorker
+            .register("service-worker.js")
+            .catch((e) => console.error("SW failed", e));
         });
       }
     </script>
