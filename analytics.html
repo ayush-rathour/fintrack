@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      try {
+        document.documentElement.setAttribute("data-theme", localStorage.getItem("ft_theme") || "dark");
+      } catch (e) {}
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q1SS7DRZ5G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-Q1SS7DRZ5G");
+    </script>
+    <title>Analytics | FinTrack</title>
+    <meta name="description" content="Charts of your daily spending, category split and weekly comparison." />
+    <meta name="author" content="Ayush Rathour - AR.dev" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta property="og:description" content="Track your expenses offline. Smart insights, PIN lock, PDF export, and beautiful charts. No login required. Your expense data stays on your device." />
+    <meta property="og:image" content="https://ayushrathour.site/fintrack_icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta name="twitter:creator" content="@ayushrathour" />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="assets/icons/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="assets/icons/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#060a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FinTrack" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body data-page="analytics" data-title="Analytics" data-sub="Trends, categories and weekly rhythm">
+    <main id="page">
+      <div class="period-switcher" role="group" aria-label="Time period">
+        <button type="button" class="period-btn active" data-period="7">7 days</button>
+        <button type="button" class="period-btn" data-period="30">30 days</button>
+        <button type="button" class="period-btn" data-period="90">3 months</button>
+        <button type="button" class="period-btn" data-period="0">All time</button>
+      </div>
+      <div class="charts-grid">
+        <section class="card c-8">
+          <div class="chart-card-head">
+            <div class="chart-card-title"><span class="chart-title-dot" style="background: var(--primary)"></span><h2 class="card-title">Daily spending</h2></div>
+            <button type="button" class="icon-btn sm" id="export-trend-chart" title="Download as image" aria-label="Download Daily spending as image"><i class="fa-solid fa-download"></i></button>
+          </div>
+          
+          <div class="chart-wrap">
+            <canvas id="trendChart"></canvas>
+            <div class="chart-empty" id="trendChart-empty"><i class="fa-solid fa-chart-line"></i><p>No spending data for this period</p></div>
+          </div>
+          
+        </section>
+        <section class="card c-4">
+          <div class="chart-card-head">
+            <div class="chart-card-title"><span class="chart-title-dot" style="background: var(--c-shopping)"></span><h2 class="card-title">By category</h2></div>
+            <button type="button" class="icon-btn sm" id="export-donut-chart" title="Download as image" aria-label="Download By category as image"><i class="fa-solid fa-download"></i></button>
+          </div>
+          
+          <div class="chart-wrap chart-wrap-donut">
+            <canvas id="categoryChart"></canvas>
+            <div class="chart-empty" id="categoryChart-empty"><i class="fa-solid fa-chart-pie"></i><p>No spending data for this period</p></div>
+          </div>
+          <div id="category-legend" class="cat-legend"></div>
+        </section>
+        <section class="card ">
+          <div class="chart-card-head">
+            <div class="chart-card-title"><span class="chart-title-dot" style="background: var(--gold)"></span><h2 class="card-title">Weekly comparison</h2></div>
+            <button type="button" class="icon-btn sm" id="export-weekly-chart" title="Download as image" aria-label="Download Weekly comparison as image"><i class="fa-solid fa-download"></i></button>
+          </div>
+          <div class="weekly-summary" id="weekly-summary"></div>
+          <div class="chart-wrap">
+            <canvas id="weeklyChart"></canvas>
+            <div class="chart-empty" id="weeklyChart-empty"><i class="fa-solid fa-chart-column"></i><p>No expenses in the last 8 weeks</p></div>
+          </div>
+          
+        </section>
+      </div>
+    </main>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("service-worker.js").catch((e) => console.error("SW failed", e));
+        });
+      }
+    </script>
+    <script src="js/shell.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

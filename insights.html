@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      try {
+        document.documentElement.setAttribute("data-theme", localStorage.getItem("ft_theme") || "dark");
+      } catch (e) {}
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q1SS7DRZ5G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-Q1SS7DRZ5G");
+    </script>
+    <title>Insights | FinTrack</title>
+    <meta name="description" content="Smart, plain-language insights generated from your own FinTrack expenses." />
+    <meta name="author" content="Ayush Rathour - AR.dev" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta property="og:description" content="Track your expenses offline. Smart insights, PIN lock, PDF export, and beautiful charts. No login required. Your expense data stays on your device." />
+    <meta property="og:image" content="https://ayushrathour.site/fintrack_icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta name="twitter:creator" content="@ayushrathour" />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="assets/icons/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="assets/icons/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#060a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FinTrack" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body data-page="insights" data-title="Insights" data-sub="What your spending is telling you">
+    <main id="page">
+      <p class="page-intro">Plain-language patterns from your own expenses. Tap a card to see the numbers behind it.</p>
+      <div id="insights-container" class="insights-grid"></div>
+    </main>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("service-worker.js").catch((e) => console.error("SW failed", e));
+        });
+      }
+    </script>
+    <script src="js/shell.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

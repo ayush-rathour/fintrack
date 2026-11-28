@@ -1,6 +1,20 @@
 // =====================================================
-// FinTrack v17.7 - script.js
+// FinTrack v18.0 - script.js (multi-page engine)
 // =====================================================
+
+// =====================================================
+// MULTI-PAGE HELPERS
+// Every page only contains part of the UI. $id() returns a detached
+// placeholder when an element is absent so shared logic never throws.
+// =====================================================
+const _ftStub = {};
+function $id(id) {
+  return (
+    document.getElementById(id) ||
+    (_ftStub[id] || (_ftStub[id] = document.createElement("div")))
+  );
+}
+const hasEl = (id) => !!document.getElementById(id);
 
 // =====================================================
 // DATA & STATE
@@ -36,32 +50,32 @@ const CAT = {
 };
 
 const CAT_COLORS = {
-  food: "#ff8f00",
-  travel: "#1976d2",
-  shopping: "#8e24aa",
-  health: "#2e7d32",
-  entertainment: "#c62828",
-  bills: "#00695c",
-  education: "#283593",
-  other: "#616161",
+  food: "#C98310",
+  travel: "#1F5BD6",
+  shopping: "#7C4DDB",
+  health: "#12915F",
+  entertainment: "#D6395A",
+  bills: "#0E8FA8",
+  education: "#4A55D6",
+  other: "#6B7794",
 };
 
 const CAT_COLORS_DARK = {
-  food: "#ffb74d",
-  travel: "#64b5f6",
-  shopping: "#ce93d8",
-  health: "#81c784",
-  entertainment: "#ef9a9a",
-  bills: "#4db6ac",
-  education: "#9fa8da",
-  other: "#bdbdbd",
+  food: "#F2B35C",
+  travel: "#4F8BFF",
+  shopping: "#B58CFF",
+  health: "#44D6A0",
+  entertainment: "#FF7A93",
+  bills: "#3CC8E0",
+  education: "#8C98FF",
+  other: "#8D99B5",
 };
 
 // =====================================================
 // THEME SYSTEM
 // =====================================================
 
-let activeTheme = localStorage.getItem("ft_theme") || "light";
+let activeTheme = localStorage.getItem("ft_theme") || "dark";
 
 function applyTheme(mode) {
   if (mode !== "light" && mode !== "dark") mode = "light";
@@ -69,25 +83,42 @@ function applyTheme(mode) {
   localStorage.setItem("ft_theme", mode);
   document.documentElement.setAttribute("data-theme", mode);
 
-  const toggle = document.getElementById("theme-toggle");
+  const toggle = $id("theme-toggle");
   const btns = toggle.querySelectorAll(".theme-btn");
   const idx = mode === "dark" ? 1 : 0;
 
   btns.forEach((b, i) => b.classList.toggle("active", i === idx));
   toggle.setAttribute("data-active", idx + 1);
 
-  // Refresh charts if visible
-  if (document.getElementById("tab-charts").style.display !== "none") {
+  const quick = document.getElementById("theme-quick");
+  if (quick) {
+    quick.innerHTML =
+      mode === "dark"
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
+    quick.setAttribute(
+      "aria-label",
+      mode === "dark" ? "Switch to light theme" : "Switch to dark theme",
+    );
+  }
+
+  // Refresh charts when this page has them
+  if (hasEl("trendChart") && typeof Chart !== "undefined") {
     renderCharts();
   }
 }
 
 function initThemeToggle() {
+  document
+    .getElementById("theme-quick")
+    ?.addEventListener("click", () =>
+      applyTheme(isDark() ? "light" : "dark"),
+    );
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyTheme(btn.dataset.mode));
   });
-  const stored = localStorage.getItem("ft_theme") || "light";
-  applyTheme(stored === "system" ? "light" : stored);
+  const stored = localStorage.getItem("ft_theme") || "dark";
+  applyTheme(stored === "system" ? "dark" : stored);
 }
 
 function isDark() {
@@ -106,7 +137,7 @@ let AUTO_LOCK = parseInt(localStorage.getItem("ft_autolock") || "30000", 10);
 
 /** Reposition the sliding pill behind the active timer segment */
 function updateTimerPill() {
-  const segsEl = document.getElementById("timer-segments");
+  const segsEl = $id("timer-segments");
   const activeBtn = segsEl?.querySelector(".timer-seg.active");
   if (!segsEl || !activeBtn) return;
   const sr = segsEl.getBoundingClientRect();
@@ -146,9 +177,9 @@ function initTimerSegments() {
 const DESC_MAX = 60;
 
 function initInputEnhancements() {
-  const descInput = document.getElementById("exp-desc");
-  const counter = document.getElementById("desc-counter");
-  const amountInput = document.getElementById("exp-amount");
+  const descInput = $id("exp-desc");
+  const counter = $id("desc-counter");
+  const amountInput = $id("exp-amount");
 
   descInput.setAttribute("maxlength", DESC_MAX);
 
@@ -176,8 +207,8 @@ function initInputEnhancements() {
 // =====================================================
 
 function showSkeleton(count = 3) {
-  const list = document.getElementById("expense-list");
-  const empty = document.getElementById("empty-state");
+  const list = $id("expense-list");
+  const empty = $id("empty-state");
   empty.style.display = "none";
   list.innerHTML = Array.from(
     { length: count },
@@ -223,21 +254,6 @@ function observeExpenseItems() {
       revealObserver.observe(item);
     }
   });
-}
-
-// =====================================================
-// TAB-NAV ELEVATION ON SCROLL
-// =====================================================
-
-function initTabNavElevation() {
-  const tabNav = document.querySelector(".tab-nav");
-  const wrapper = document.querySelector(".tab-panels-wrapper");
-  const update = () => {
-    const scrollY = wrapper.scrollTop || window.scrollY;
-    tabNav.classList.toggle("elevated", scrollY > 20);
-  };
-  wrapper.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("scroll", update, { passive: true });
 }
 
 // =====================================================
@@ -295,9 +311,7 @@ function escapeHtml(str) {
 
 function addRipple(e) {
   const btn = e.currentTarget;
-  const target = btn.classList.contains("tab-btn")
-    ? btn.querySelector(".tab-btn-icon-wrap")
-    : btn;
+  const target = btn;
   if (!target) return;
 
   target.querySelector(".ripple-wave")?.remove();
@@ -318,7 +332,7 @@ function addRipple(e) {
 
 function attachRipples() {
   const sel =
-    ".btn-record, .cat-btn, .period-btn, .mbtn, .pin-key, .sort-btn[data-sort], .timer-seg, .tab-btn";
+    ".btn-record, .cat-btn, .period-btn, .mbtn, .pin-key, .timer-seg";
   document
     .querySelectorAll(sel)
     .forEach((el) => el.addEventListener("click", addRipple));
@@ -370,7 +384,7 @@ function showToast(msg, type = "info") {
   const t = document.createElement("div");
   t.className = `toast ${type}`;
   t.innerHTML = `<i class="${icons[type] ?? icons.info}"></i><span>${msg}</span><div class="toast-progress"></div>`;
-  document.getElementById("toast-container").appendChild(t);
+  $id("toast-container").appendChild(t);
 
   setTimeout(() => {
     t.classList.add("hiding");
@@ -390,7 +404,7 @@ function showUndoToast(msg, onUndo, duration = 5000) {
     <span>${msg}</span>
     <button type="button" class="toast-undo-btn">Undo</button>
     <div class="toast-progress" style="animation-duration:${duration}ms;"></div>`;
-  document.getElementById("toast-container").appendChild(t);
+  $id("toast-container").appendChild(t);
 
   let settled = false;
   const closeToast = () => {
@@ -416,87 +430,6 @@ function showUndoToast(msg, onUndo, duration = 5000) {
 }
 
 // =====================================================
-// TAB NAV - sliding pill position
-// =====================================================
-
-function updateTabPill() {
-  const nav = document.querySelector(".tab-nav");
-  const activeBtn = nav?.querySelector(".tab-btn.active");
-  if (!nav || !activeBtn) return;
-  const nr = nav.getBoundingClientRect();
-  const br = activeBtn.getBoundingClientRect();
-  nav.style.setProperty("--tab-pill-left", br.left - nr.left + "px");
-  nav.style.setProperty("--tab-pill-width", br.width + "px");
-}
-
-// =====================================================
-// TAB NAVIGATION
-// =====================================================
-
-const TAB_ORDER = ["home", "insights", "charts", "settings"];
-
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const tab = btn.dataset.tab;
-    const newIndex = TAB_ORDER.indexOf(tab);
-    if (newIndex === activeTabIndex) return; // already active
-
-    const direction = newIndex > activeTabIndex ? "right" : "left";
-
-    // Update button states
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.classList.remove("active");
-      b.setAttribute("aria-selected", "false");
-    });
-    btn.classList.add("active");
-    btn.setAttribute("aria-selected", "true");
-
-    // Slide out current panel
-    const currentPanel =
-      document.querySelector(".tab-panel[style*='block']") ||
-      document.querySelector(".tab-panel.active");
-    if (currentPanel) {
-      currentPanel.classList.add(
-        direction === "right" ? "tab-slide-out-left" : "tab-slide-out-right",
-      );
-    }
-
-    setTimeout(() => {
-      // Hide all panels and clear animation classes
-      document.querySelectorAll(".tab-panel").forEach((p) => {
-        p.style.display = "none";
-        p.className = "tab-panel";
-      });
-
-      const panel = document.getElementById("tab-" + tab);
-      panel.style.display = "block";
-      panel.scrollTop = 0;
-      document.querySelector(".tab-panels-wrapper").scrollTop = 0;
-      window.scrollTo(0, 0);
-
-      // Force reflow before adding entrance class
-      panel.getBoundingClientRect();
-      panel.classList.add(
-        direction === "right" ? "tab-slide-in-right" : "tab-slide-in-left",
-      );
-
-      activeTabIndex = newIndex;
-      updateTabPill();
-
-      if (tab === "insights") renderInsights();
-      if (tab === "charts") {
-        renderCharts();
-        setTimeout(updatePeriodPill, 50);
-      }
-      if (tab === "settings") {
-        updateStorageStats();
-        setTimeout(updateTimerPill, 50);
-      }
-    }, 150);
-  });
-});
-
-// =====================================================
 // CATEGORY PICKER
 // =====================================================
 
@@ -519,12 +452,12 @@ document.querySelectorAll(".cat-btn").forEach((btn) => {
 // ADD / EDIT EXPENSE - form submit handler
 // =====================================================
 
-document.getElementById("expense-form").addEventListener("submit", (e) => {
+$id("expense-form").addEventListener("submit", (e) => {
   e.preventDefault();
 
-  const desc = document.getElementById("exp-desc").value.trim();
-  const amount = parseFloat(document.getElementById("exp-amount").value);
-  const date = document.getElementById("exp-date").value;
+  const desc = $id("exp-desc").value.trim();
+  const amount = parseFloat($id("exp-amount").value);
+  const date = $id("exp-date").value;
 
   if (!desc) {
     showToast("Description is required.", "warning");
@@ -554,7 +487,7 @@ document.getElementById("expense-form").addEventListener("submit", (e) => {
     saveExpenses();
     renderExpenseList();
     updateStats();
-    showToast("Expense updated!", "success");
+    showToast("Changes saved.", "success");
   } else {
     // New entry
     const expense = { id: Date.now(), desc, amount, date, cat: activeCategory };
@@ -579,14 +512,16 @@ document.getElementById("expense-form").addEventListener("submit", (e) => {
       }
     }, 50);
 
-    showToast("Expense recorded!", "success");
+    showToast("Expense added.", "success");
   }
 
   // Reset form fields
-  document.getElementById("exp-desc").value = "";
-  document.getElementById("exp-amount").value = "";
-  document.getElementById("exp-date").value = today();
-  document.getElementById("desc-counter").textContent = "";
+  $id("exp-desc").value = "";
+  $id("exp-amount").value = "";
+  $id("exp-date").value = today();
+  $id("desc-counter").textContent = "";
+
+  window.closeSheet?.(true);
 
   // Reset category picker to Food
   document
@@ -609,9 +544,9 @@ function editExpense(id) {
   cancelEdit(); // clear any prior editing state
 
   editingId = id;
-  document.getElementById("exp-desc").value = exp.desc;
-  document.getElementById("exp-amount").value = exp.amount;
-  document.getElementById("exp-date").value = exp.date;
+  $id("exp-desc").value = exp.desc;
+  $id("exp-amount").value = exp.amount;
+  $id("exp-date").value = exp.date;
 
   // Sync category picker
   document.querySelectorAll(".cat-btn").forEach((b) => {
@@ -622,18 +557,15 @@ function editExpense(id) {
   // Visual editing indicator on form
   document.querySelector(".form-card").classList.add("editing-mode");
   document.querySelector(".btn-record").innerHTML =
-    '<i class="fa-solid fa-floppy-disk"></i> Update Expense';
+    '<i class="fa-solid fa-floppy-disk"></i> Save changes';
 
   // Dim the item being edited
   document.querySelectorAll(".expense-item").forEach((el) => {
     el.classList.toggle("being-edited", parseInt(el.dataset.id) === id);
   });
 
-  document
-    .querySelector(".form-card")
-    .scrollIntoView({ behavior: "smooth", block: "start" });
-  document.getElementById("exp-desc").focus();
-  showToast("Editing - make changes and save.", "info");
+  $id("sheet-title").textContent = "Edit expense";
+  window.openSheet?.();
 }
 
 function cancelEdit() {
@@ -641,7 +573,8 @@ function cancelEdit() {
   editingId = null;
   document.querySelector(".form-card").classList.remove("editing-mode");
   document.querySelector(".btn-record").innerHTML =
-    '<i class="fa-solid fa-plus"></i> Record Expense';
+    '<i class="fa-solid fa-plus"></i> Add expense';
+  $id("sheet-title").textContent = "Add expense";
   document
     .querySelectorAll(".expense-item")
     .forEach((el) => el.classList.remove("being-edited"));
@@ -696,9 +629,9 @@ function deleteExpense(id) {
 // =====================================================
 
 function renderExpenseList() {
-  const list = document.getElementById("expense-list");
-  const empty = document.getElementById("empty-state");
-  const query = (document.getElementById("search-input").value || "")
+  const list = $id("expense-list");
+  const empty = $id("empty-state");
+  const query = ($id("search-input").value || "")
     .toLowerCase()
     .trim();
 
@@ -725,9 +658,26 @@ function renderExpenseList() {
     });
   }
 
+  const shownSum = items.reduce((t, e) => t + e.amount, 0);
+  $id("list-count").textContent =
+    items.length === expenses.length
+      ? `${items.length} expense${items.length !== 1 ? "s" : ""}`
+      : `${items.length} of ${expenses.length} expenses`;
+  $id("list-sum").textContent = "₹" + fmt(shownSum);
+
+  const limit = parseInt(list.dataset.limit || "0", 10);
+  if (limit > 0) items = items.slice(0, limit);
+
   if (!items.length) {
     list.innerHTML = "";
-    empty.style.display = "block";
+    $id("empty-title").textContent = expenses.length
+      ? "Nothing matches"
+      : "No expenses yet";
+    $id("empty-text").textContent = expenses.length
+      ? "Try a different search or clear the category filter."
+      : "Add your first expense and your month starts to take shape.";
+    $id("empty-add").style.display = expenses.length ? "none" : "";
+    empty.style.display = "flex";
     return;
   }
   empty.style.display = "none";
@@ -750,16 +700,14 @@ function renderExpenseList() {
       <div class="exp-body">
         <div class="exp-desc">${escapeHtml(e.desc)}</div>
         <div class="exp-meta">
-          <span>${formatDate(e.date)}</span>
+          <span class="exp-date">${formatDate(e.date)}</span>
           <span class="exp-cat-badge badge-${e.cat}">${cat.label}</span>
         </div>
       </div>
-      <div class="exp-right">
-        <span class="exp-amount">−₹${fmt(e.amount)}</span>
-        <div class="exp-actions">
-          <button class="exp-edit"   onclick="editExpense(${e.id})"   title="Edit"><i class="fa-solid fa-pen"></i></button>
-          <button class="exp-delete" onclick="deleteExpense(${e.id})" title="Delete"><i class="fa-solid fa-trash"></i></button>
-        </div>
+      <span class="exp-amount">−₹${fmt(e.amount)}</span>
+      <div class="exp-actions">
+        <button type="button" class="exp-edit" onclick="editExpense(${e.id})" aria-label="Edit ${escapeHtml(e.desc)}"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" class="exp-delete" onclick="deleteExpense(${e.id})" aria-label="Delete ${escapeHtml(e.desc)}"><i class="fa-solid fa-trash"></i></button>
       </div>`;
 
     let el = list.querySelector(`.expense-item[data-id="${e.id}"]`);
@@ -825,19 +773,21 @@ function updateStats() {
   const avg = spanDays > 0 ? total / spanDays : 0;
 
   // DOM updates
-  animateNumber(document.getElementById("stat-total"), total);
-  animateNumber(document.getElementById("stat-today"), todayAmt);
-  animateNumber(document.getElementById("stat-avg"), avg);
-  animateNumber(document.getElementById("header-month-total"), monthTotal);
+  animateNumber($id("stat-total"), total);
+  animateNumber($id("stat-today"), todayAmt);
+  animateNumber($id("stat-avg"), avg);
+  animateNumber($id("header-month-total"), monthTotal);
 
-  document.getElementById("stat-total-count").textContent =
+  $id("stat-total-count").textContent =
     `${expenses.length} Expense${expenses.length !== 1 ? "s" : ""}`;
-  document.getElementById("stat-today-count").textContent =
+  $id("stat-today-count").textContent =
     `${todayCount} Transaction${todayCount !== 1 ? "s" : ""}`;
-  document.getElementById("stat-avg-days").textContent =
+  $id("stat-avg-days").textContent =
     `Across ${spanDays} day${spanDays !== 1 ? "s" : ""}`;
 
   updateBudgetBar(monthTotal);
+
+  window.onDataChange?.({ monthTotal, total, todayAmt, avg });
 
   // Flash header chip
   const chip = document.querySelector(".header-chip");
@@ -853,18 +803,15 @@ function updateStats() {
 
 function updateBudgetBar(monthTotal) {
   const budget = parseFloat(localStorage.getItem("ft_budget") || "0");
-  const bar = document.getElementById("budget-bar-wrap");
-  if (!bar) return;
+  const bar = $id("budget-bar-wrap");
+  const hasBudget = budget > 0;
+  $id("budget-empty").style.display = hasBudget ? "none" : "";
+  bar.style.display = hasBudget ? "" : "none";
+  if (!hasBudget) return;
 
-  if (!budget || budget <= 0) {
-    bar.style.display = "none";
-    return;
-  }
-
-  bar.style.display = "block";
   const pct = Math.min((monthTotal / budget) * 100, 100);
-  const fill = document.getElementById("budget-bar-fill");
-  const lbl = document.getElementById("budget-bar-label");
+  const fill = $id("budget-bar-fill");
+  const lbl = $id("budget-bar-label");
 
   fill.style.width = pct + "%";
   fill.className =
@@ -1059,9 +1006,9 @@ document.querySelectorAll(".sort-btn[data-sort]").forEach((btn) => {
 // CATEGORY DROPDOWN FILTER
 // =====================================================
 
-const catFilterBtn = document.getElementById("cat-filter-btn");
-const catDropdown = document.getElementById("cat-dropdown");
-const catChevron = document.getElementById("cat-chevron");
+const catFilterBtn = $id("cat-filter-btn");
+const catDropdown = $id("cat-dropdown");
+const catChevron = $id("cat-chevron");
 
 catFilterBtn.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1084,7 +1031,7 @@ document.querySelectorAll(".cat-drop-item").forEach((item) => {
       .querySelectorAll(".cat-drop-item")
       .forEach((i) => i.classList.remove("active"));
     item.classList.add("active");
-    document.getElementById("cat-filter-label").textContent =
+    $id("cat-filter-label").textContent =
       activeFilter === "all" ? "Category" : item.textContent.trim();
     catDropdown.style.display = "none";
     catChevron.style.transform = "";
@@ -1098,7 +1045,7 @@ document.querySelectorAll(".cat-drop-item").forEach((item) => {
 // =====================================================
 
 let _searchDebounce = null;
-document.getElementById("search-input").addEventListener("input", () => {
+$id("search-input").addEventListener("input", () => {
   clearTimeout(_searchDebounce);
   _searchDebounce = setTimeout(renderExpenseList, 200);
 });
@@ -1108,7 +1055,7 @@ document.getElementById("search-input").addEventListener("input", () => {
 // =====================================================
 
 function renderInsights() {
-  const container = document.getElementById("insights-container");
+  const container = $id("insights-container");
 
   if (!expenses.length) {
     container.innerHTML = `
@@ -1155,8 +1102,8 @@ function renderInsights() {
 
   cards.push({
     id: "month",
-    icon: `<i class="fa-solid fa-calendar" style="color:#1565c0;"></i>`,
-    iconBg: isDark() ? "#1e2f45" : "#e3f0fb",
+    icon: `<i class="fa-solid fa-calendar" style="color:var(--primary);"></i>`,
+    iconBg: "var(--primary-soft)",
     title: "This Month",
     text: `You logged <b>${monthCount}</b> expense${monthCount !== 1 ? "s" : ""} this month, totaling <b>₹${fmt(monthTotal)}</b>.`,
     tip:
@@ -1204,9 +1151,7 @@ function renderInsights() {
     const catInfo = CAT[topCatEntry[0]] || CAT.other;
     const col =
       (isDark() ? CAT_COLORS_DARK : CAT_COLORS)[topCatEntry[0]] || "#616161";
-    const iconBg = isDark()
-      ? `color-mix(in srgb, ${col} 20%, var(--surface2))`
-      : `${CAT_COLORS[topCatEntry[0]] || "#616161"}22`;
+    const iconBg = `color-mix(in srgb, ${col} 18%, transparent)`;
 
     const allCatsSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
     const topCatItems = expenses
@@ -1281,15 +1226,13 @@ function renderInsights() {
     cards.push({
       id: "weekly",
       icon: increased
-        ? `<i class="fa-solid fa-arrow-trend-up"   style="color:#c62828;"></i>`
-        : `<i class="fa-solid fa-arrow-trend-down" style="color:#2e7d32;"></i>`,
+        ? `<i class="fa-solid fa-arrow-trend-up"   style="color:var(--danger);"></i>`
+        : `<i class="fa-solid fa-arrow-trend-down" style="color:var(--success);"></i>`,
       iconBg: increased
         ? isDark()
-          ? "#2c0a0a"
-          : "#ffebee"
+          ? "var(--danger-soft)" : "var(--danger-soft)"
         : isDark()
-          ? "#0a1f0d"
-          : "#e8f5e9",
+          ? "var(--success-soft)" : "var(--success-soft)",
       title: increased
         ? "Spending Increased"
         : weekDiff < 0
@@ -1347,8 +1290,8 @@ function renderInsights() {
 
     cards.push({
       id: "largest",
-      icon: `<i class="fa-solid fa-sack-dollar" style="color:#e65100;"></i>`,
-      iconBg: isDark() ? "#2b1d0a" : "#fff3e0",
+      icon: `<i class="fa-solid fa-sack-dollar" style="color:var(--gold);"></i>`,
+      iconBg: "var(--gold-soft)",
       title: "Largest Expense",
       text: `Your biggest expense was <b>₹${fmt(max.amount)}</b> on <b>${escapeHtml(max.desc)}</b> on <b>${formatDate(max.date)}</b>.`,
       tip: "Plan ahead for big-ticket expenses.",
@@ -1405,8 +1348,8 @@ function renderInsights() {
 
     cards.push({
       id: "avg",
-      icon: `<i class="fa-solid fa-chart-column" style="color:#283593;"></i>`,
-      iconBg: isDark() ? "#0a0d20" : "#e8eaf6",
+      icon: `<i class="fa-solid fa-chart-column" style="color:var(--primary);"></i>`,
+      iconBg: "var(--primary-soft)",
       title: "30-Day Daily Average",
       text: `On average, you spent <b>₹${fmt(l30avg)}</b> per day over the last 30 days.`,
       tip:
@@ -1462,8 +1405,8 @@ function renderInsights() {
 
     cards.push({
       id: "recurring",
-      icon: `<i class="fa-solid fa-rotate" style="color:#6a1b9a;"></i>`,
-      iconBg: isDark() ? "#200a2e" : "#f3e5f5",
+      icon: `<i class="fa-solid fa-rotate" style="color:var(--c-shopping);"></i>`,
+      iconBg: "color-mix(in srgb, var(--c-shopping) 16%, transparent)",
       title: "Recurring Expense",
       text: `You spent on <b>"${escapeHtml(recurring[0])}"</b> ${recurring[1]} times, totaling <b>₹${fmt(recAmt)}</b>.`,
       tip: "Review this recurring expense - is it still necessary?",
@@ -1592,15 +1535,15 @@ function renderCharts() {
 function getChartDefaults() {
   const dark = isDark();
   return {
-    gridColor: dark ? "rgba(255,255,255,0.04)" : "rgba(21,101,192,0.06)",
-    tickColor: dark ? "#586779" : "#8899a8",
-    tooltipBg: dark ? "#1c2230" : "#ffffff",
-    tooltipBorder: dark ? "#2a3549" : "#e0e8f5",
-    tooltipTitle: dark ? "#e6edf5" : "#0f1923",
-    tooltipBody: dark ? "#99aabb" : "#4a5568",
-    lineColor: dark ? "#4d9fec" : "#1565c0",
-    lineGrad0: dark ? "rgba(77,159,236,0.28)" : "rgba(21,101,192,0.22)",
-    lineGrad1: dark ? "rgba(77,159,236,0.00)" : "rgba(21,101,192,0.00)",
+    gridColor: dark ? "rgba(140,165,225,0.09)" : "rgba(20,35,70,0.07)",
+    tickColor: dark ? "#6F7E9E" : "#7C87A3",
+    tooltipBg: dark ? "#111B30" : "#ffffff",
+    tooltipBorder: dark ? "#25324F" : "#DDD9CF",
+    tooltipTitle: dark ? "#EDF1FA" : "#0E1630",
+    tooltipBody: dark ? "#9AA8C4" : "#4C5878",
+    lineColor: dark ? "#4F8BFF" : "#1F5BD6",
+    lineGrad0: dark ? "rgba(79,139,255,0.34)" : "rgba(31,91,214,0.22)",
+    lineGrad1: dark ? "rgba(79,139,255,0.00)" : "rgba(31,91,214,0.00)",
   };
 }
 
@@ -1618,8 +1561,8 @@ function renderTrendChart() {
     return `${dt.getDate()} ${dt.toLocaleString("en-US", { month: "short" })}`;
   });
 
-  const canvas = document.getElementById("trendChart");
-  const emptyEl = document.getElementById("trendChart-empty");
+  const canvas = $id("trendChart");
+  const emptyEl = $id("trendChart-empty");
 
   if (!dates.length) {
     // Nothing to plot for this period - destroy any existing chart and
@@ -1690,8 +1633,8 @@ function renderTrendChart() {
           padding: 12,
           cornerRadius: 12,
           displayColors: false,
-          titleFont: { family: "SUSE", weight: "800", size: 12 },
-          bodyFont: { family: "SUSE", size: 13 },
+          titleFont: { family: "Figtree", weight: "800", size: 12 },
+          bodyFont: { family: "Figtree", size: 13 },
           callbacks: {
             title: (items) => items[0].label,
             label: (i) => `  Spent: ₹${fmt(i.raw)}`,
@@ -1702,7 +1645,7 @@ function renderTrendChart() {
         x: {
           grid: { display: false },
           ticks: {
-            font: { size: 10, family: "SUSE" },
+            font: { size: 10, family: "Figtree" },
             color: defs.tickColor,
             maxTicksLimit: 8,
           },
@@ -1711,7 +1654,7 @@ function renderTrendChart() {
         y: {
           grid: { color: defs.gridColor },
           ticks: {
-            font: { size: 10, family: "SUSE" },
+            font: { size: 10, family: "Figtree" },
             color: defs.tickColor,
             callback: (v) => `₹${v >= 1000 ? (v / 1000).toFixed(1) + "K" : v}`,
           },
@@ -1735,11 +1678,11 @@ function renderCategoryChart() {
   const colors = cats.map((c) => getChartColors()[c] || "#616161");
   const labels = cats.map((c) => CAT[c]?.label || c);
 
-  const canvas = document.getElementById("categoryChart");
-  const emptyEl = document.getElementById("categoryChart-empty");
+  const canvas = $id("categoryChart");
+  const emptyEl = $id("categoryChart-empty");
 
   if (!cats.length) {
-    document.getElementById("category-legend").innerHTML = "";
+    $id("category-legend").innerHTML = "";
     chartCategory?.destroy();
     chartCategory = null;
     canvas.style.display = "none";
@@ -1751,7 +1694,7 @@ function renderCategoryChart() {
 
   const defs = getChartDefaults();
   const ctx = canvas.getContext("2d");
-  const borderCol = isDark() ? "#1c2230" : "#fff";
+  const borderCol = isDark() ? "#0C1322" : "#ffffff";
 
   if (chartCategory) {
     chartCategory.data.labels = labels;
@@ -1796,8 +1739,8 @@ function renderCategoryChart() {
             boxWidth: 10,
             boxHeight: 10,
             boxPadding: 4,
-            titleFont: { family: "SUSE", weight: "800", size: 12 },
-            bodyFont: { family: "SUSE", size: 13 },
+            titleFont: { family: "Figtree", weight: "800", size: 12 },
+            bodyFont: { family: "Figtree", size: 13 },
             callbacks: {
               label: (i) => {
                 const total = amounts.reduce((a, b) => a + b, 0);
@@ -1812,7 +1755,7 @@ function renderCategoryChart() {
   }
 
   // Rebuild legend
-  document.getElementById("category-legend").innerHTML = cats
+  $id("category-legend").innerHTML = cats
     .map(
       (c, i) => `
     <div class="cat-legend-item">
@@ -1861,7 +1804,7 @@ function renderWeeklyChart() {
   const weekDiffPct =
     prevWeek.total > 0 ? ((weekDiff / prevWeek.total) * 100).toFixed(0) : null;
 
-  document.getElementById("weekly-summary").innerHTML = `
+  $id("weekly-summary").innerHTML = `
     <div class="weekly-stat-pill">
       <span class="pill-label">This Week</span>
       <span class="pill-val">${fmtCompact(currentWeek.total)}</span>
@@ -1880,8 +1823,8 @@ function renderWeeklyChart() {
     </div>`;
 
   const maxVal = Math.max(...weeks.map((w) => w.total));
-  const canvas = document.getElementById("weeklyChart");
-  const emptyEl = document.getElementById("weeklyChart-empty");
+  const canvas = $id("weeklyChart");
+  const emptyEl = $id("weeklyChart-empty");
 
   if (maxVal === 0) {
     // No expenses at all across the last 8 weeks - show empty state instead
@@ -1897,13 +1840,13 @@ function renderWeeklyChart() {
 
   const defs = getChartDefaults();
   const ctx = canvas.getContext("2d");
-  const primary = isDark() ? "#4d9fec" : "#1565c0";
-  const muted = isDark() ? "#2a3f5e" : "#c0d6f0";
+  const primary = isDark() ? "#4F8BFF" : "#1F5BD6";
+  const muted = isDark() ? "#25324F" : "#D5DCEC";
 
   const barColors = weeks.map((w, i) => {
     if (i === weeks.length - 1) return primary; // current week
     if (w.total === maxVal && maxVal > 0)
-      return isDark() ? "#f07070" : "#e57373"; // highest
+      return isDark() ? "#E8CB8E" : "#B8892D"; // highest
     return muted;
   });
 
@@ -1951,8 +1894,8 @@ function renderWeeklyChart() {
           padding: 12,
           cornerRadius: 12,
           displayColors: false,
-          titleFont: { family: "SUSE", weight: "800", size: 12 },
-          bodyFont: { family: "SUSE", size: 13 },
+          titleFont: { family: "Figtree", weight: "800", size: 12 },
+          bodyFont: { family: "Figtree", size: 13 },
           callbacks: {
             title: (items) =>
               weeks[items[0].dataIndex]?.label + " (Mon–Sun)" ?? "",
@@ -1965,13 +1908,13 @@ function renderWeeklyChart() {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { font: { size: 11, family: "SUSE" }, color: defs.tickColor },
+          ticks: { font: { size: 11, family: "Figtree" }, color: defs.tickColor },
           border: { display: false },
         },
         y: {
           grid: { color: defs.gridColor },
           ticks: {
-            font: { size: 10, family: "SUSE" },
+            font: { size: 10, family: "Figtree" },
             color: defs.tickColor,
             callback: (v) => `₹${v >= 1000 ? (v / 1000).toFixed(1) + "K" : v}`,
           },
@@ -1985,25 +1928,25 @@ function renderWeeklyChart() {
 }
 
 // Chart export buttons
-document.getElementById("export-trend-chart").addEventListener("click", () => {
+$id("export-trend-chart").addEventListener("click", () => {
   const a = document.createElement("a");
-  a.href = document.getElementById("trendChart").toDataURL("image/png");
+  a.href = $id("trendChart").toDataURL("image/png");
   a.download = "FinTrack_Trend.png";
   a.click();
   showToast("Chart exported!", "info");
 });
 
-document.getElementById("export-donut-chart").addEventListener("click", () => {
+$id("export-donut-chart").addEventListener("click", () => {
   const a = document.createElement("a");
-  a.href = document.getElementById("categoryChart").toDataURL("image/png");
+  a.href = $id("categoryChart").toDataURL("image/png");
   a.download = "FinTrack_Categories.png";
   a.click();
   showToast("Chart exported!", "info");
 });
 
-document.getElementById("export-weekly-chart").addEventListener("click", () => {
+$id("export-weekly-chart").addEventListener("click", () => {
   const a = document.createElement("a");
-  a.href = document.getElementById("weeklyChart").toDataURL("image/png");
+  a.href = $id("weeklyChart").toDataURL("image/png");
   a.download = "FinTrack_Weekly.png";
   a.click();
   showToast("Chart exported!", "info");
@@ -2015,8 +1958,8 @@ document.getElementById("export-weekly-chart").addEventListener("click", () => {
 
 function updateStorageStats() {
   const dataStr = localStorage.getItem("ft_expenses") || "[]";
-  document.getElementById("usage-count").textContent = expenses.length;
-  document.getElementById("usage-size").textContent =
+  $id("usage-count").textContent = expenses.length;
+  $id("usage-size").textContent =
     (new Blob([dataStr]).size / 1024).toFixed(2) + " KB";
 
   let lsSize = 0;
@@ -2025,11 +1968,11 @@ function updateStorageStats() {
       lsSize += k.length + (localStorage.getItem(k) || "").length;
     }
   }
-  document.getElementById("usage-ls").textContent =
+  $id("usage-ls").textContent =
     (lsSize / 1024).toFixed(2) + " KB";
 
   // Load saved budget value into field
-  document.getElementById("budget-input").value =
+  $id("budget-input").value =
     localStorage.getItem("ft_budget") || "";
 }
 
@@ -2037,7 +1980,7 @@ function updateStorageStats() {
 // ORIGINAL EXPORT PDF & JSON (All Time)
 // =====================================================
 
-document.getElementById("export-pdf").addEventListener("click", () => {
+$id("export-pdf").addEventListener("click", () => {
   if (!expenses.length) {
     showToast("No expenses to export.", "warning");
     return;
@@ -2228,7 +2171,7 @@ document.getElementById("export-pdf").addEventListener("click", () => {
   }
 });
 
-document.getElementById("export-json").addEventListener("click", () => {
+$id("export-json").addEventListener("click", () => {
   if (!expenses.length) {
     showToast("No expenses to export.", "warning");
     return;
@@ -2248,15 +2191,15 @@ document.getElementById("export-json").addEventListener("click", () => {
 // CUSTOM EXPORT MODAL & FILTERING LOGIC
 // =====================================================
 
-const exportModal = document.getElementById("export-modal");
-const exportPeriodSelect = document.getElementById("export-period-select");
-const exportCustomDatesWrap = document.getElementById(
+const exportModal = $id("export-modal");
+const exportPeriodSelect = $id("export-period-select");
+const exportCustomDatesWrap = $id(
   "export-custom-dates-wrap",
 );
-const exportStartDate = document.getElementById("export-start-date");
-const exportEndDate = document.getElementById("export-end-date");
-const exportCatSelect = document.getElementById("export-cat-select");
-const exportPreviewCount = document.getElementById("export-preview-count");
+const exportStartDate = $id("export-start-date");
+const exportEndDate = $id("export-end-date");
+const exportCatSelect = $id("export-cat-select");
+const exportPreviewCount = $id("export-preview-count");
 
 function getFilteredExportData() {
   const period = exportPeriodSelect.value;
@@ -2332,7 +2275,7 @@ exportStartDate.addEventListener("input", updateExportPreview);
 exportEndDate.addEventListener("input", updateExportPreview);
 exportCatSelect.addEventListener("change", updateExportPreview);
 
-document.getElementById("custom-export").addEventListener("click", () => {
+$id("custom-export").addEventListener("click", () => {
   if (!expenses.length) {
     showToast("No expenses to export.", "warning");
     return;
@@ -2346,11 +2289,11 @@ document.getElementById("custom-export").addEventListener("click", () => {
   exportModal.style.display = "flex";
 });
 
-document.getElementById("cancel-export").addEventListener("click", () => {
+$id("cancel-export").addEventListener("click", () => {
   exportModal.style.display = "none";
 });
 
-document.getElementById("confirm-export-pdf").addEventListener("click", () => {
+$id("confirm-export-pdf").addEventListener("click", () => {
   const filteredData = getFilteredExportData();
   if (!filteredData.length) {
     showToast("No expenses match the selected filters.", "warning");
@@ -2360,7 +2303,7 @@ document.getElementById("confirm-export-pdf").addEventListener("click", () => {
   generateCustomPDFReport(filteredData);
 });
 
-document.getElementById("confirm-export-json").addEventListener("click", () => {
+$id("confirm-export-json").addEventListener("click", () => {
   const filteredData = getFilteredExportData();
   if (!filteredData.length) {
     showToast("No expenses match the selected filters.", "warning");
@@ -2568,11 +2511,11 @@ function generateCustomPDFReport(dataset) {
 // IMPORT DATA
 // =====================================================
 
-const importFile = document.getElementById("import-file");
-const importModal = document.getElementById("import-modal");
+const importFile = $id("import-file");
+const importModal = $id("import-modal");
 let pendingImports = [];
 
-document.getElementById("import-data").addEventListener("click", () => {
+$id("import-data").addEventListener("click", () => {
   importFile.value = "";
   importFile.click();
 });
@@ -2661,7 +2604,7 @@ importFile.addEventListener("change", (e) => {
       }
 
       pendingImports = imported;
-      document.getElementById("import-summary").textContent =
+      $id("import-summary").textContent =
         `${imported.length} expense${imported.length !== 1 ? "s" : ""} detected. Choose merge or replace.`;
       importModal.style.display = "flex";
     } catch (err) {
@@ -2672,12 +2615,12 @@ importFile.addEventListener("change", (e) => {
   reader.readAsText(file);
 });
 
-document.getElementById("cancel-import").addEventListener("click", () => {
+$id("cancel-import").addEventListener("click", () => {
   importModal.style.display = "none";
   pendingImports = [];
 });
 
-document.getElementById("replace-data").addEventListener("click", () => {
+$id("replace-data").addEventListener("click", () => {
   expenses = pendingImports;
   saveExpenses();
   importModal.style.display = "none";
@@ -2687,7 +2630,7 @@ document.getElementById("replace-data").addEventListener("click", () => {
   pendingImports = [];
 });
 
-document.getElementById("merge-data").addEventListener("click", () => {
+$id("merge-data").addEventListener("click", () => {
   let added = 0,
     skipped = 0;
   pendingImports.forEach((t) => {
@@ -2720,13 +2663,13 @@ document.getElementById("merge-data").addEventListener("click", () => {
 
 function openConfirm(title, msg) {
   return new Promise((resolve) => {
-    const modal = document.getElementById("confirm-modal");
-    document.getElementById("confirm-title").textContent = title;
-    document.getElementById("confirm-msg").textContent = msg;
+    const modal = $id("confirm-modal");
+    $id("confirm-title").textContent = title;
+    $id("confirm-msg").textContent = msg;
     modal.style.display = "flex";
 
-    const ok = document.getElementById("confirm-ok-btn");
-    const cancel = document.getElementById("confirm-cancel-btn");
+    const ok = $id("confirm-ok-btn");
+    const cancel = $id("confirm-cancel-btn");
     const close = (result) => {
       modal.style.display = "none";
       ok.removeEventListener("click", yes);
@@ -2744,7 +2687,7 @@ function openConfirm(title, msg) {
 // CLEAR DATA
 // =====================================================
 
-document.getElementById("clear-data").addEventListener("click", async () => {
+$id("clear-data").addEventListener("click", async () => {
   const ok = await openConfirm(
     "Clear All Data",
     "This will permanently delete all recorded expenses and your PIN. This cannot be undone.",
@@ -2760,7 +2703,7 @@ document.getElementById("clear-data").addEventListener("click", async () => {
 // BUDGET INPUT
 // =====================================================
 
-document.getElementById("budget-input").addEventListener("input", (e) => {
+$id("budget-input").addEventListener("input", (e) => {
   const val = parseFloat(e.target.value);
   if (!isNaN(val) && val >= 0) localStorage.setItem("ft_budget", val);
   else localStorage.removeItem("ft_budget");
@@ -2783,8 +2726,7 @@ document.getElementById("budget-input").addEventListener("input", (e) => {
 // SHARE SUMMARY
 // =====================================================
 
-document
-  .getElementById("share-summary")
+$id("share-summary")
   .addEventListener("click", shareMonthlySummary);
 
 // =====================================================
@@ -2858,21 +2800,24 @@ function openPinOverlay(mode = "unlock", hint = "") {
     remove_verify: "Enter your current PIN to remove it",
   };
 
-  document.getElementById("pin-title").textContent = titles[mode] || "PIN";
-  document.getElementById("pin-subtitle").textContent = subs[mode] || hint;
-  document.getElementById("pin-overlay").style.display = "flex";
+  $id("pin-title").textContent = titles[mode] || "PIN";
+  $id("pin-subtitle").textContent = subs[mode] || hint;
+  $id("pin-overlay").style.display = "flex";
   showPinMsg("");
 }
 
 function hidePinOverlay() {
-  document.getElementById("pin-overlay").style.display = "none";
+  try {
+    sessionStorage.setItem("ft_unlocked", "1");
+  } catch (_) {}
+  $id("pin-overlay").style.display = "none";
   enteredPIN = "";
   setTempPIN = "";
   updatePinDots();
 }
 
 function showPinMsg(msg) {
-  const el = document.getElementById("pin-msg");
+  const el = $id("pin-msg");
   el.innerHTML = msg;
   el.style.display = msg ? "block" : "none";
 }
@@ -2892,7 +2837,7 @@ function shakePin() {
 function startLockout() {
   lockUntil = Date.now() + 30000;
   persistLock();
-  const r = document.getElementById("pin-retry-msg");
+  const r = $id("pin-retry-msg");
   r.style.display = "block";
   const iv = setInterval(() => {
     const rem = Math.ceil((lockUntil - Date.now()) / 1000);
@@ -2937,8 +2882,8 @@ async function processPIN() {
     enteredPIN = "";
     updatePinDots();
     pinMode = "confirm_set";
-    document.getElementById("pin-title").textContent = "Confirm PIN";
-    document.getElementById("pin-subtitle").textContent =
+    $id("pin-title").textContent = "Confirm PIN";
+    $id("pin-subtitle").textContent =
       "Re-enter new PIN to confirm";
     showPinMsg("");
     return;
@@ -2958,8 +2903,8 @@ async function processPIN() {
       setTempPIN = "";
       updatePinDots();
       pinMode = "set";
-      document.getElementById("pin-title").textContent = "Set New PIN";
-      document.getElementById("pin-subtitle").textContent =
+      $id("pin-title").textContent = "Set New PIN";
+      $id("pin-subtitle").textContent =
         "Enter a new 4-digit PIN";
     }
     return;
@@ -2977,8 +2922,8 @@ async function processPIN() {
       enteredPIN = "";
       updatePinDots();
       pinMode = "set";
-      document.getElementById("pin-title").textContent = "Set New PIN";
-      document.getElementById("pin-subtitle").textContent =
+      $id("pin-title").textContent = "Set New PIN";
+      $id("pin-subtitle").textContent =
         "Enter a new 4-digit PIN";
       showPinMsg("");
     } else {
@@ -3055,18 +3000,18 @@ document.querySelectorAll(".pin-key").forEach((btn) => {
 
 // Physical keyboard support when overlay is visible
 window.addEventListener("keydown", (e) => {
-  if (document.getElementById("pin-overlay").style.display === "none") return;
+  if ($id("pin-overlay").style.display === "none") return;
   if (e.key >= "0" && e.key <= "9") handleKeyInput(e.key);
   else if (e.key === "Backspace" || e.key === "Delete") handleKeyInput("clear");
   else if (e.key === "Enter") handleKeyInput("submit");
 });
 
 // PIN settings buttons
-document.getElementById("set-pin").addEventListener("click", () => {
+$id("set-pin").addEventListener("click", () => {
   openPinOverlay(getPIN() ? "change_verify" : "set");
 });
 
-document.getElementById("remove-pin").addEventListener("click", () => {
+$id("remove-pin").addEventListener("click", () => {
   if (!getPIN()) {
     showToast("No PIN set.", "info");
     return;
@@ -3086,9 +3031,12 @@ function resetIdle() {
   idleTimer = setTimeout(() => {
     if (
       getPIN() &&
-      document.getElementById("pin-overlay").style.display === "none"
+      $id("pin-overlay").style.display === "none"
     ) {
-      openPinOverlay("unlock", "⚠ App locked due to inactivity");
+      try {
+        sessionStorage.removeItem("ft_unlocked");
+      } catch (_) {}
+      openPinOverlay("unlock", "Locked after inactivity. Enter your PIN.");
     }
   }, AUTO_LOCK);
 }
@@ -3107,7 +3055,6 @@ window.addEventListener(
   () => {
     updatePeriodPill();
     updateTimerPill();
-    updateTabPill();
   },
   { passive: true },
 );
@@ -3118,28 +3065,47 @@ window.addEventListener(
 
 window.addEventListener("load", () => {
   // Set today's date as default
-  document.getElementById("exp-date").value = today();
+  $id("exp-date").value = today();
 
   // Init subsystems
   initThemeToggle();
   initTimerSegments();
   initInputEnhancements();
   initScrollReveal();
-  initTabNavElevation();
   attachRipples();
+
+  // Page-specific rendering
+  if (hasEl("insights-container")) renderInsights();
+  if (hasEl("trendChart")) renderCharts();
+  if (hasEl("usage-count") || hasEl("budget-input")) updateStorageStats();
 
   // Init sliding pill positions after layout is ready
   setTimeout(() => {
     updatePeriodPill();
     updateTimerPill();
-    updateTabPill();
   }, 100);
 
   // Initial render
   renderExpenseList();
   updateStats();
 
-  // Show PIN overlay if one is set
-  if (getPIN()) openPinOverlay("unlock");
+  // Deep links: transactions.html?cat=food&q=uber
+  const qp = new URLSearchParams(location.search);
+  const qCat = qp.get("cat");
+  if (qCat && CAT[qCat]) {
+    document.querySelector(`.cat-drop-item[data-filter="${qCat}"]`)?.click();
+  }
+  const qText = qp.get("q");
+  if (qText && hasEl("search-input")) {
+    $id("search-input").value = qText;
+    renderExpenseList();
+  }
+
+  // Show PIN overlay if one is set and this tab has not been unlocked yet
+  let unlocked = false;
+  try {
+    unlocked = sessionStorage.getItem("ft_unlocked") === "1";
+  } catch (_) {}
+  if (getPIN() && !unlocked) openPinOverlay("unlock");
   if (isLocked()) startLockout();
 });

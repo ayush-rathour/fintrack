@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      try {
+        document.documentElement.setAttribute("data-theme", localStorage.getItem("ft_theme") || "dark");
+      } catch (e) {}
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q1SS7DRZ5G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-Q1SS7DRZ5G");
+    </script>
+    <title>Transactions | FinTrack</title>
+    <meta name="description" content="Search, sort and filter every expense you have recorded in FinTrack." />
+    <meta name="author" content="Ayush Rathour - AR.dev" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta property="og:description" content="Track your expenses offline. Smart insights, PIN lock, PDF export, and beautiful charts. No login required. Your expense data stays on your device." />
+    <meta property="og:image" content="https://ayushrathour.site/fintrack_icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta name="twitter:creator" content="@ayushrathour" />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="assets/icons/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="assets/icons/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#060a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FinTrack" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body data-page="transactions" data-title="Transactions" data-sub="Every expense you have recorded">
+    <main id="page">
+      <div class="toolbar">
+        <div class="search-field">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="search-input" placeholder="Search description, amount or date" aria-label="Search expenses" />
+        </div>
+        <div class="filter-bar" role="group" aria-label="Sort and filter expenses">
+          <button type="button" class="sort-btn active" data-sort="date-desc" title="Sort by date">
+            <i class="fa-solid fa-calendar-days"></i><span>Date</span><i class="fa-solid fa-arrow-down-short-wide sort-icon"></i>
+          </button>
+          <button type="button" class="sort-btn" data-sort="amount-desc" title="Sort by amount">
+            <i class="fa-solid fa-indian-rupee-sign"></i><span>Amount</span><i class="fa-solid fa-arrow-down-wide-short sort-icon"></i>
+          </button>
+          <div class="cat-filter-wrap">
+            <button type="button" class="sort-btn cat-filter-btn" id="cat-filter-btn" title="Filter by category" aria-haspopup="true">
+              <i class="fa-solid fa-tag"></i><span id="cat-filter-label">Category</span><i class="fa-solid fa-chevron-down sort-icon" id="cat-chevron"></i>
+            </button>
+            <div class="cat-dropdown" id="cat-dropdown" style="display: none">
+              <button type="button" class="cat-drop-item active" data-filter="all"><i class="fa-solid fa-border-all"></i> All categories</button>
+                <button type="button" class="cat-drop-item" data-filter="food"><i class="fa-solid fa-carrot"></i> Food &amp; Dining</button>
+                <button type="button" class="cat-drop-item" data-filter="travel"><i class="fa-solid fa-car"></i> Travel</button>
+                <button type="button" class="cat-drop-item" data-filter="shopping"><i class="fa-solid fa-bag-shopping"></i> Shopping</button>
+                <button type="button" class="cat-drop-item" data-filter="health"><i class="fa-solid fa-heart-pulse"></i> Health</button>
+                <button type="button" class="cat-drop-item" data-filter="entertainment"><i class="fa-solid fa-gamepad"></i> Entertainment</button>
+                <button type="button" class="cat-drop-item" data-filter="bills"><i class="fa-solid fa-receipt"></i> Bills</button>
+                <button type="button" class="cat-drop-item" data-filter="education"><i class="fa-solid fa-book"></i> Education</button>
+                <button type="button" class="cat-drop-item" data-filter="other"><i class="fa-solid fa-border-all"></i> Other</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card list-card" aria-label="All expenses">
+        <div class="list-meta"><span id="list-count">0 expenses</span><span>Total <b id="list-sum">₹0.00</b></span></div>
+        <div class="list-head" aria-hidden="true"><span></span><span>Description</span><span>Category</span><span>Date</span><span>Amount</span><span></span></div>
+        <ul id="expense-list" class="expense-list" role="list"></ul>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon-wrap"><i class="fa-solid fa-receipt"></i></div>
+          <p id="empty-title">No expenses yet</p>
+          <small id="empty-text">Add your first expense and your month starts to take shape.</small>
+          <button type="button" class="btn btn-primary" id="empty-add" data-open-sheet><i class="fa-solid fa-plus"></i> Add expense</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("service-worker.js").catch((e) => console.error("SW failed", e));
+        });
+      }
+    </script>
+    <script src="js/shell.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

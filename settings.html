@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      try {
+        document.documentElement.setAttribute("data-theme", localStorage.getItem("ft_theme") || "dark");
+      } catch (e) {}
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q1SS7DRZ5G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-Q1SS7DRZ5G");
+    </script>
+    <title>Settings | FinTrack</title>
+    <meta name="description" content="Theme, budget, PIN lock, import and export settings for FinTrack." />
+    <meta name="author" content="Ayush Rathour - AR.dev" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta property="og:description" content="Track your expenses offline. Smart insights, PIN lock, PDF export, and beautiful charts. No login required. Your expense data stays on your device." />
+    <meta property="og:image" content="https://ayushrathour.site/fintrack_icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
+    <meta name="twitter:creator" content="@ayushrathour" />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="assets/icons/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="assets/icons/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#060a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FinTrack" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js" defer></script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body data-page="settings" data-title="Settings" data-sub="Appearance, security and your data">
+    <main id="page">
+      <div class="settings-grid">
+        <div class="settings-col">
+          <section class="card settings-group" aria-label="General">
+            <h2 class="settings-label">General</h2>
+            <div class="s-row">
+              <span class="s-icon"><i class="fa-solid fa-circle-half-stroke"></i></span>
+              <span class="s-content"><span class="s-title">Theme</span><span class="s-sub">Midnight or Ivory</span></span>
+              <div class="theme-toggle" id="theme-toggle" role="group" aria-label="Theme">
+                <button type="button" class="theme-btn" data-mode="light" aria-label="Light theme"><i class="fa-solid fa-sun"></i></button>
+                <button type="button" class="theme-btn" data-mode="dark" aria-label="Dark theme"><i class="fa-solid fa-moon"></i></button>
+                <div class="theme-slider"></div>
+              </div>
+            </div>
+            <div class="s-row" id="budget">
+              <span class="s-icon tone-gold"><i class="fa-solid fa-bullseye"></i></span>
+              <span class="s-content"><span class="s-title">Monthly budget</span><span class="s-sub">Your spending limit for each month</span></span>
+              <div class="budget-input-wrap">
+                <span class="budget-rupee">₹</span>
+                <input type="number" id="budget-input" class="budget-field" placeholder="0" min="0" step="100" inputmode="numeric" aria-label="Monthly budget amount" />
+              </div>
+            </div>
+            <div class="s-row s-row-timer">
+              <div class="s-row" style="padding:0">
+                <span class="s-icon tone-violet"><i class="fa-solid fa-hourglass-half"></i></span>
+                <span class="s-content"><span class="s-title">Auto-lock</span><span class="s-sub">Lock after inactivity (needs a PIN)</span></span>
+              </div>
+              <div class="timer-segments" id="timer-segments" role="group" aria-label="Auto-lock timer">
+                <button type="button" class="timer-seg" data-ms="15000">15s</button>
+                <button type="button" class="timer-seg active" data-ms="30000">30s</button>
+                <button type="button" class="timer-seg" data-ms="60000">1m</button>
+                <button type="button" class="timer-seg" data-ms="120000">2m</button>
+                <button type="button" class="timer-seg" data-ms="0">Off</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card settings-group" aria-label="Security">
+            <h2 class="settings-label">Security</h2>
+            <button type="button" class="s-row" id="set-pin">
+              <span class="s-icon tone-violet"><i class="fa-solid fa-key"></i></span>
+              <span class="s-content"><span class="s-title">Set or change PIN</span><span class="s-sub">Protect FinTrack with a 4-digit PIN</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+            <button type="button" class="s-row" id="remove-pin">
+              <span class="s-icon tone-rose"><i class="fa-solid fa-circle-xmark"></i></span>
+              <span class="s-content"><span class="s-title">Remove PIN</span><span class="s-sub">Turn the PIN lock off</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+            <button type="button" class="s-row s-row-danger" id="clear-data">
+              <span class="s-icon tone-rose"><i class="fa-solid fa-trash"></i></span>
+              <span class="s-content"><span class="s-title">Clear all data</span><span class="s-sub">Permanently delete every expense and setting</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+          </section>
+
+          <section class="card settings-group" aria-label="Storage">
+            <h2 class="settings-label">Storage</h2>
+            <div class="usage-card">
+              <div class="usage-row"><span class="u-label">Expenses</span><span class="u-value" id="usage-count">0</span></div>
+              <div class="usage-row"><span class="u-label">Expense data</span><span class="u-value" id="usage-size">0 KB</span></div>
+              <div class="usage-row"><span class="u-label">Total on this device</span><span class="u-value" id="usage-ls">0 KB</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="settings-col">
+          <section class="card settings-group" aria-label="Data">
+            <h2 class="settings-label">Your data</h2>
+            <button type="button" class="s-row" id="export-pdf">
+              <span class="s-icon tone-blue"><i class="fa-solid fa-file-pdf"></i></span>
+              <span class="s-content"><span class="s-title">Export PDF</span><span class="s-sub">Full expense report, all time</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+            <button type="button" class="s-row" id="export-json">
+              <span class="s-icon tone-mint"><i class="fa-solid fa-file-code"></i></span>
+              <span class="s-content"><span class="s-title">Export JSON</span><span class="s-sub">Back up everything as a file</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+            <button type="button" class="s-row" id="custom-export">
+              <span class="s-icon tone-blue"><i class="fa-solid fa-filter"></i></span>
+              <span class="s-content"><span class="s-title">Custom export</span><span class="s-sub">Pick a period and category</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+            <button type="button" class="s-row" id="import-data">
+              <span class="s-icon tone-gold"><i class="fa-solid fa-upload"></i></span>
+              <span class="s-content"><span class="s-title">Import data</span><span class="s-sub">From a CSV or JSON file</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+            <button type="button" class="s-row" id="share-summary">
+              <span class="s-icon tone-blue"><i class="fa-solid fa-share-nodes"></i></span>
+              <span class="s-content"><span class="s-title">Share monthly summary</span><span class="s-sub">Copy or share this month in text</span></span>
+              <i class="fa-solid fa-chevron-right s-arrow"></i>
+            </button>
+          </section>
+
+          <section class="card settings-group" aria-label="About">
+            <h2 class="settings-label">About</h2>
+            <div class="about-card">
+              <div class="about-hero">
+                <img class="logo-mark" src="assets/icons/icon.svg" alt="" width="52" height="52" />
+                <div><div class="about-name">FinTrack</div><div class="about-ver">Version 18.0</div></div>
+              </div>
+              <p class="about-desc">A privacy-first expense tracker that lives on your device. No accounts, no cloud sync, no ads. Only anonymous usage statistics are collected through Google Analytics; your expenses are never sent anywhere.</p>
+              <div class="about-features">
+                <span class="about-feat"><i class="fa-solid fa-chart-area"></i>Charts and trends</span>
+                <span class="about-feat"><i class="fa-solid fa-lightbulb"></i>Smart insights</span>
+                <span class="about-feat"><i class="fa-solid fa-shield-halved"></i>PIN lock</span>
+                <span class="about-feat"><i class="fa-solid fa-file-pdf"></i>PDF and JSON export</span>
+                <span class="about-feat"><i class="fa-solid fa-wifi"></i>Works offline</span>
+                <span class="about-feat"><i class="fa-solid fa-lock"></i>Data stays local</span>
+              </div>
+              <div class="about-meta">
+                <div class="about-meta-row"><span class="about-meta-label">Build</span><span class="about-meta-value">Progressive Web App</span></div>
+                <div class="about-meta-row"><span class="about-meta-label">Storage</span><span class="about-meta-value">This device only</span></div>
+                <div class="about-meta-row"><span class="about-meta-label">License</span><span class="about-meta-value">MIT</span></div>
+                <div class="about-meta-row"><span class="about-meta-label">Built by</span><span class="about-meta-value">Ayush Rathour · AR.dev</span></div>
+              </div>
+              <a href="https://ayushrathour.site" target="_blank" rel="noopener noreferrer" class="about-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Visit AR.dev</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("service-worker.js").catch((e) => console.error("SW failed", e));
+        });
+      }
+    </script>
+    <script src="js/shell.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+      window.addEventListener("load", () => {
+        if (location.hash === "#budget") setTimeout(() => document.getElementById("budget-input").focus(), 250);
+      });
+    </script>
+  </body>
+</html>

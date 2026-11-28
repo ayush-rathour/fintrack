@@ -1,4 +1,4 @@
-# FinTrack v17.7 - Personal Expense Tracker (PWA)
+# FinTrack v18.0 - Personal Expense Tracker (PWA)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Built with HTML5](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
@@ -40,7 +40,7 @@
 
 FinTrack is a lightweight, framework-free finance app that helps people track and understand their spending without any server, account, or cloud dependency. Everything the transaction ledger, the theme preference, the PIN hash, the monthly budget lives in the browser's `localStorage` on the user's own device.
 
-The UI follows a fintech-inspired blue-gradient design with rounded surfaces, soft shadows, and a large library of hand-tuned CSS animations (spring easing, staggered list entrances, sliding "pill" indicators behind active tabs/segments, shimmer sweeps, number pop-ins, etc.). The app is a four-tab single-page interface **Home**, **Insights**, **Charts**, and **Settings** with a floating bottom tab bar and full light/dark theme support.
+The v18 interface is a ground-up redesign called **Midnight Sapphire**: deep ink navy, a sapphire primary and a champagne-gold highlight, with an **Ivory** light theme that echoes the AR.dev portfolio. It is a five-page app (**Dashboard**, **Transactions**, **Insights**, **Analytics**, **Settings**) with a sidebar on desktop, an icon rail on tablets and a floating bottom bar on phones. Expenses are added from a shared sheet (a centred dialog on desktop, a bottom sheet on mobile) available on every page. The dashboard's centrepiece is a spending-flow diagram that shows how the month's money splits across categories.
 
 ---
 
@@ -186,7 +186,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 - **Installable** on Android, iOS, Windows, macOS, and Linux, with standalone display mode and a dedicated app icon/screenshot.
 - **App shortcuts** (long-press the icon on supported platforms) for "Add Expense" and "View Insights."
 - **Offline-first caching**: the service worker pre-caches the app shell (HTML, CSS, JS, manifest, icon) plus the Chart.js, Bootstrap Icons, and Google Fonts CDN assets on install, serves cached responses instantly, and refreshes the cache in the background on every fetch (stale-while-revalidate style). Navigation requests fall back to the cached `index.html` if the network is unavailable.
-- **Automatic cache versioning**: the service worker's cache name is tied to the app version (currently `fintrack-expense-v17.7`), and old caches are purged on activation.
+- **Automatic cache versioning**: the service worker's cache name is tied to the app version (currently `fintrack-expense-v18.0`), and old caches are purged on activation.
 
 ---
 
@@ -200,7 +200,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 | Data Visualisation  | Chart.js                                                                       |
 | PDF Generation      | jsPDF + jsPDF-AutoTable                                                        |
 | Icons               | Font Awesome (primary, used across the UI), Bootstrap Icons (cached by the SW) |
-| Fonts               | Google Fonts SUSE (variable weight)                                            |
+| Fonts               | Google Fonts: Bricolage Grotesque (display), Figtree (body)                    |
 | Offline Support     | Service Worker (cache-first with background refresh)                           |
 | Storage             | Browser `localStorage`                                                         |
 | Progressive Web App | Web App Manifest                                                               |
@@ -217,13 +217,33 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 
 ```text
 .
-├── index.html            # Main application markup (app shell, modals, PIN overlay)
-├── styles.css            # Complete application styling & animations
-├── script.js             # Core application logic (state, rendering, charts, PDF, PIN, PWA hook-in)
-├── manifest.json         # Web App Manifest (PWA metadata, icons, shortcuts)
-├── service-worker.js     # Offline caching & asset management
-├── fintrack_icon.png     # Application icon / favicon / screenshot
-├── LICENSE
+├── index.html            # Dashboard
+├── transactions.html     # Search, sort, filter, edit expenses
+├── insights.html         # Expandable smart-insight cards
+├── analytics.html        # Chart.js charts
+├── settings.html         # Theme, budget, PIN, import/export, about
+├── manifest.json         # Web App Manifest (must stay in the root)
+├── service-worker.js     # Offline caching (must stay in the root for full scope)
+├── css/
+│   └── styles.css        # Design tokens (dark + light) and all components
+├── js/
+│   ├── shell.js          # Shared chrome: sidebar, top bar, mobile nav, add sheet, PIN, modals
+│   ├── script.js         # Core logic: state, rendering, charts, PDF, PIN
+│   └── home.js           # Dashboard-only widgets
+├── assets/
+│   └── icons/
+│       ├── favicon.svg            # Bold tab/in-app mark (used at small sizes)
+│       ├── icon.svg               # Full-detail app icon (with axes)
+│       ├── icon-maskable.svg      # Full-bleed version for Android adaptive icons
+│       ├── favicon.ico            # 16, 32, 48, 64, 128, 256 px
+│       ├── favicon-16x16.png
+│       ├── favicon-32x32.png
+│       ├── apple-touch-icon.png   # 180 px, opaque
+│       ├── icon-96.png            # PWA shortcut icon
+│       ├── icon-192.png
+│       ├── icon-512.png
+│       └── icon-maskable-512.png
+├── LICENCE
 └── README.md
 ```
 
@@ -268,7 +288,7 @@ Ensure the following are present in the project root:
 - `script.js`
 - `manifest.json`
 - `service-worker.js`
-- `fintrack_icon.png`
+- `assets/icons/icon-512.png`
 
 ### 3. Start a Local Server (Recommended)
 
@@ -298,7 +318,7 @@ Visit `http://localhost:8000` in your browser. The service worker registers auto
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | Application title          | `index.html` `<title>`                                                                         |
 | Meta tags & SEO            | `index.html` `<head>`                                                                          |
-| Theme colours (light/dark) | `styles.css` `:root` and `[data-theme="dark"]` custom properties                               |
+| Theme colours (dark/light) | `styles.css` `:root`/`[data-theme="dark"]` and `[data-theme="light"]` custom properties                       |
 | Categories & icons         | `script.js` `CAT`, `CAT_COLORS`, `CAT_COLORS_DARK` objects                                     |
 | Chart appearance           | `script.js` `renderTrendChart`, `renderCategoryChart`, `renderWeeklyChart`, `getChartDefaults` |
 | Insight rules              | `script.js` `renderInsights()`                                                                 |
@@ -307,7 +327,7 @@ Visit `http://localhost:8000` in your browser. The service worker registers auto
 | Import validation          | `script.js` `importFile` change handler & `parseCSVLine()`                                     |
 | Auto-lock durations        | `index.html` `.timer-seg` buttons + `script.js` `initTimerSegments()`                          |
 | Service Worker cache       | `service-worker.js` `CACHE_NAME`, `APP_SHELL`                                                  |
-| Application icon           | `fintrack_icon.png`                                                                            |
+| Application icon           | `assets/icons/` (edit the SVGs, then re-export the PNG/ICO sizes)                              |
 | PWA metadata               | `manifest.json`                                                                                |
 
 ---
@@ -378,6 +398,18 @@ Tested on the latest stable releases of Chrome, Edge, Firefox, Safari, Brave, Op
 
 ---
 
+# What's new in v18.0
+
+- Redesigned UI (Midnight Sapphire dark theme, Ivory light theme), fully responsive from 320px phones to wide desktops.
+- Multi-page structure; the PIN stays unlocked across pages within a browser tab.
+- Dashboard with spending flow, month stepper, month-in-brief ring and interactive trend.
+- Shared add/edit expense sheet, `n` keyboard shortcut, and `transactions.html?cat=food` deep links.
+- New FinTrack mark (trend line, rupee magnifier, gold arrow) with SVG, ICO, PNG, Apple touch and maskable versions.
+- Files organised into `css/`, `js/` and `assets/icons/`.
+- All existing data (`localStorage`) carries over unchanged.
+
+---
+
 # Version Information
 
 | Property         | Value                  |
@@ -416,7 +448,7 @@ These aim to grow FinTrack from a dedicated expense tracker into a fuller person
 - **jsPDF** & **jsPDF-AutoTable** client-side PDF report generation.
 - **Font Awesome** primary iconography throughout the UI.
 - **Bootstrap Icons** cached as a PWA asset.
-- **Google Fonts (SUSE)** primary typeface.
+- **Google Fonts (Bricolage Grotesque, Figtree)** typefaces.
 
 ### Inspiration
 

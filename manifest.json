@@ -5,39 +5,41 @@
   "start_url": "/index.html?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f0f4fa",
-  "theme_color": "#1565c0",
+  "orientation": "any",
+  "background_color": "#060a14",
+  "theme_color": "#060a14",
   "lang": "en",
   "dir": "ltr",
-  "categories": ["finance", "productivity", "utilities"],
-  "prefer_related_applications": false,
-  "screenshots": [
-    {
-      "src": "/fintrack_icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "label": "FinTrack Home Screen"
-    }
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
   ],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/fintrack_icon.png",
+      "src": "/assets/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/fintrack_icon.png",
+      "src": "/assets/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/fintrack_icon.png",
+      "src": "/assets/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/assets/icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "shortcuts": [
@@ -45,15 +47,40 @@
       "name": "Add Expense",
       "short_name": "Add",
       "description": "Quickly record an expense",
-      "url": "/index.html?action=add-expense",
-      "icons": [{ "src": "/fintrack_icon.png", "sizes": "96x96" }]
+      "url": "/transactions.html?action=add-expense",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "View Insights",
       "short_name": "Insights",
       "description": "See your spending insights",
-      "url": "/index.html?action=insights",
-      "icons": [{ "src": "/fintrack_icon.png", "sizes": "96x96" }]
+      "url": "/insights.html",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "short_name": "Analytics",
+      "description": "Charts of your spending",
+      "url": "/analytics.html",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
