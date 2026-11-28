@@ -718,11 +718,12 @@ function renderExpenseList() {
       el.innerHTML = html;
       list.insertBefore(el, list.children[i] ?? null);
     } else {
-      el.innerHTML = html;
+      if (el._ftHtml !== html) el.innerHTML = html;
       const ref = list.children[i] ?? null;
       if (el !== ref) list.insertBefore(el, ref);
     }
 
+    el._ftHtml = html;
     el.classList.toggle("being-edited", e.id === editingId);
   });
 
@@ -3209,8 +3210,12 @@ $id("remove-pin").addEventListener("click", () => {
 // =====================================================
 
 let idleTimer;
+let _lastIdleReset = 0;
 
 function resetIdle() {
+  const now = Date.now();
+  if (idleTimer && now - _lastIdleReset < 1000) return;
+  _lastIdleReset = now;
   clearTimeout(idleTimer);
   if (AUTO_LOCK === 0) return;
   idleTimer = setTimeout(() => {
@@ -3245,7 +3250,15 @@ window.addEventListener(
 // INITIALISATION
 // =====================================================
 
-window.addEventListener("load", () => {
+// Start as soon as the DOM is ready instead of waiting for every image, font
+// and third-party script (analytics, CDNs) to finish: much faster first render.
+function ftOnReady(fn) {
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", fn);
+  else fn();
+}
+
+ftOnReady(() => {
   // Set today's date as default
   $id("exp-date").value = today();
 
@@ -3261,11 +3274,16 @@ window.addEventListener("load", () => {
   if (hasEl("trendChart")) renderCharts();
   if (hasEl("usage-count") || hasEl("budget-input")) updateStorageStats();
 
-  // Init sliding pill positions after layout is ready
-  setTimeout(() => {
+  // Init sliding pill positions once layout and web fonts are settled
+  requestAnimationFrame(() => {
     updatePeriodPill();
     updateTimerPill();
-  }, 100);
+  });
+  if (document.fonts && document.fonts.ready)
+    document.fonts.ready.then(() => {
+      updatePeriodPill();
+      updateTimerPill();
+    });
 
   // Initial render
   renderExpenseList();

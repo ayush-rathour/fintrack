@@ -1,4 +1,4 @@
-const CACHE_NAME = "fintrack-expense-v18.3";
+const CACHE_NAME = "fintrack-expense-v19.0";
 
 const APP_SHELL = [
   "/",
@@ -25,13 +25,24 @@ const APP_SHELL = [
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  // Cache each asset on its own so one failed CDN request cannot block install
+  // Cache each asset on its own so one failed request cannot block install.
+  // Same-origin files bypass the HTTP cache so a new version never precaches
+  // stale copies. Redirected responses are skipped (they cannot be served
+  // to a navigation request).
   e.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((c) =>
-        Promise.all(APP_SHELL.map((url) => c.add(url).catch(() => null))),
+    caches.open(CACHE_NAME).then((c) =>
+      Promise.all(
+        APP_SHELL.map((url) => {
+          const sameOrigin = url.startsWith("/");
+          return fetch(url, sameOrigin ? { cache: "reload" } : undefined)
+            .then((res) => {
+              if (res && (res.ok || res.type === "opaque") && !res.redirected)
+                return c.put(url, res);
+            })
+            .catch(() => null);
+        }),
       ),
+    ),
   );
 });
 
@@ -50,7 +61,8 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  const host = new URL(e.request.url).hostname;
+  const url = new URL(e.request.url);
+  const host = url.hostname;
   if (
     host.endsWith("googletagmanager.com") ||
     host.endsWith("google-analytics.com") ||
@@ -58,20 +70,34 @@ self.addEventListener("fetch", (e) => {
   )
     return; // analytics goes straight to the network
 
-  // Pages: network first, cached copy when offline
+  // Pages: serve the cached copy instantly (this is what makes page changes
+  // feel immediate) and refresh it in the background for next time.
   if (e.request.mode === "navigate") {
+    // One cache entry per page, whatever the query string (?source=pwa ...)
+    const key = new Request(url.origin + url.pathname);
     e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-          return res;
-        })
-        .catch(() =>
-          caches
-            .match(e.request, { ignoreSearch: true })
-            .then((r) => r || caches.match("/index.html")),
-        ),
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(key, { ignoreSearch: true });
+
+        const refresh = fetch(e.request)
+          .then((res) => {
+            if (res && res.ok && !res.redirected) cache.put(key, res.clone());
+            return res;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          e.waitUntil(refresh);
+          return cached;
+        }
+        const res = await refresh;
+        return (
+          res ||
+          (await cache.match("/index.html")) ||
+          new Response("Offline", { status: 503 })
+        );
+      })(),
     );
     return;
   }
@@ -88,7 +114,11 @@ self.addEventListener("fetch", (e) => {
           return res;
         })
         .catch(() => cached);
-      return cached || fresh;
+      if (cached) {
+        e.waitUntil(fresh.catch(() => null));
+        return cached;
+      }
+      return fresh;
     }),
   );
 });

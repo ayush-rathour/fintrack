@@ -44,6 +44,10 @@
     },
   ];
 
+  // Browsers without cross-document View Transitions get a simple fade-in instead
+  if (!("onpagereveal" in window))
+    document.documentElement.classList.add("ft-no-vt");
+
   const logo = () =>
     '<img class="logo-mark" src="assets/icons/icon.png" alt="" width="34" height="34" />';
 
@@ -54,6 +58,15 @@
           n.id === page ? ' aria-current="page"' : ""
         }><i class="ph-duotone ${n.icon}"></i><span>${n.label}</span></a>`,
     ).join("");
+
+  // Mobile bottom bar: icons only (label kept for screen readers via aria-label).
+  // The active tab carries a pill that glides to the next tab during navigation.
+  const bottomLinks = NAV.map((n) => {
+    const on = n.id === page;
+    return `<a class="bn-link${on ? " active" : ""}" href="${n.href}" aria-label="${n.label}" title="${n.label}"${
+      on ? ' aria-current="page"' : ""
+    }>${on ? '<span class="bn-pill" aria-hidden="true"></span>' : ""}<i class="${on ? "ph-bold" : "ph-duotone"} ${n.icon}"></i></a>`;
+  }).join("");
 
   const longDate = new Date().toLocaleDateString("en-IN", {
     weekday: "long",
@@ -123,7 +136,7 @@
       </div>
     </div>
 
-    <nav class="bottom-nav" aria-label="Primary">${navLinks("bn-link")}</nav>
+    <nav class="bottom-nav" aria-label="Primary">${bottomLinks}</nav>
     <button type="button" class="fab" data-open-sheet aria-label="Add expense"><i class="ph-bold ph-plus"></i></button>
 
     <!-- Add / edit expense -->
@@ -364,8 +377,36 @@
   });
 
   /* ---------------- Deep link: ?action=add-expense ---------------- */
-  window.addEventListener("load", () => {
+  const deepLink = () => {
     const action = new URLSearchParams(location.search).get("action");
     if (action === "add-expense") window.openSheet();
+  };
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", deepLink);
+  else deepLink();
+
+  /* ---------------- Page transition direction ----------------
+     Moving to a tab further right/down the nav slides the new page in from
+     the right; moving back slides it in from the left. */
+  const idxOf = (u) => {
+    try {
+      const f = new URL(u, location.href).pathname.split("/").pop() || "index.html";
+      return NAV.findIndex((n) => n.href === f);
+    } catch (_) {
+      return -1;
+    }
+  };
+  const addDir = (vt, from, to) => {
+    if (!vt || !vt.types || from < 0 || to < 0) return;
+    vt.types.add(to > from ? "ft-forward" : to < from ? "ft-back" : "ft-same");
+  };
+  window.addEventListener("pageswap", (e) => {
+    if (e.viewTransition && e.activation && e.activation.entry)
+      addDir(e.viewTransition, idxOf(location.href), idxOf(e.activation.entry.url));
+  });
+  window.addEventListener("pagereveal", (e) => {
+    const a = window.navigation && navigation.activation;
+    if (e.viewTransition && a && a.from)
+      addDir(e.viewTransition, idxOf(a.from.url), idxOf(location.href));
   });
 })();
