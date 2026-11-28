@@ -1,5 +1,5 @@
 /* =====================================================
-   FinTrack v18.0 - home.js
+   FinTrack v18.3 - home.js
    Dashboard-only widgets. Reads the shared `expenses`
    array from script.js and re-renders on every change.
    ===================================================== */
@@ -58,7 +58,7 @@
       host.innerHTML = `<div class="flow-empty">
         <p>No expenses in ${MONTHS[view.m]} yet.</p>
         <span>Add one and your spending flow appears here.</span>
-        ${isCurrent() ? '<button type="button" class="btn btn-soft" data-open-sheet><i class="fa-solid fa-plus"></i> Add expense</button>' : ""}
+        ${isCurrent() ? '<button type="button" class="btn btn-soft" data-open-sheet><i class="ph-bold ph-plus"></i> Add expense</button>' : ""}
       </div>`;
       $("flow-note").textContent = "";
       return;

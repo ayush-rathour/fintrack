@@ -63,14 +63,9 @@ License granted above.
      Source: https://github.com/simonbengtsson/jsPDF-AutoTable
      License: MIT License
 
-  4. Bootstrap Icons
-     Source: https://icons.getbootstrap.com/
+  4. Phosphor Icons
+     Source: https://phosphoricons.com/
      License: MIT License
-
-  5. Font Awesome Free
-     Source: https://fontawesome.com/
-     License: Font Awesome Free License
-              (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT)
 
 Users of this project are responsible for reviewing and complying with the
 license terms of all third-party components included or referenced by the

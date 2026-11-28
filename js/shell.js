@@ -1,5 +1,5 @@
 /* =====================================================
-   FinTrack v18.0 - shell.js
+   FinTrack v18.3 - shell.js
    Builds the chrome shared by every page (sidebar, top bar,
    mobile nav, add-expense sheet, PIN lock, modals, toasts)
    and wraps the page's own <main id="page"> content.
@@ -12,21 +12,21 @@
   const page = body.dataset.page || "home";
 
   const NAV = [
-    { id: "home", href: "index.html", label: "Dashboard", icon: "fa-table-columns" },
-    { id: "transactions", href: "transactions.html", label: "Transactions", icon: "fa-receipt" },
-    { id: "insights", href: "insights.html", label: "Insights", icon: "fa-lightbulb" },
-    { id: "analytics", href: "analytics.html", label: "Analytics", icon: "fa-chart-area" },
-    { id: "settings", href: "settings.html", label: "Settings", icon: "fa-gear" },
+    { id: "home", href: "index.html", label: "Dashboard", icon: "ph-squares-four" },
+    { id: "transactions", href: "transactions.html", label: "Transactions", icon: "ph-receipt" },
+    { id: "insights", href: "insights.html", label: "Insights", icon: "ph-lightbulb" },
+    { id: "analytics", href: "analytics.html", label: "Analytics", icon: "ph-chart-line" },
+    { id: "settings", href: "settings.html", label: "Settings", icon: "ph-gear-six" },
   ];
 
   const logo = () =>
-    '<img class="logo-mark" src="assets/icons/favicon.svg" alt="" width="34" height="34" />';
+    '<img class="logo-mark" src="assets/icons/icon.png" alt="" width="34" height="34" />';
 
   const navLinks = (cls) =>
     NAV.map(
       (n) => `<a class="${cls}${n.id === page ? " active" : ""}" href="${n.href}" title="${n.label}"${
         n.id === page ? ' aria-current="page"' : ""
-      }><i class="fa-solid ${n.icon}"></i><span>${n.label}</span></a>`,
+      }><i class="ph-duotone ${n.icon}"></i><span>${n.label}</span></a>`,
     ).join("");
 
   const longDate = new Date().toLocaleDateString("en-IN", {
@@ -45,14 +45,14 @@
   } catch (_) {}
 
   const cats = [
-    ["food", "fa-carrot", "Food"],
-    ["travel", "fa-car", "Travel"],
-    ["shopping", "fa-bag-shopping", "Shopping"],
-    ["health", "fa-heart-pulse", "Health"],
-    ["entertainment", "fa-gamepad", "Fun"],
-    ["bills", "fa-receipt", "Bills"],
-    ["education", "fa-book", "Learning"],
-    ["other", "fa-border-all", "Other"],
+    ["food", "ph-fork-knife", "Food"],
+    ["travel", "ph-car", "Travel"],
+    ["shopping", "ph-shopping-bag", "Shopping"],
+    ["health", "ph-heartbeat", "Health"],
+    ["entertainment", "ph-game-controller", "Fun"],
+    ["bills", "ph-receipt", "Bills"],
+    ["education", "ph-book-open", "Learning"],
+    ["other", "ph-dots-nine", "Other"],
   ];
 
   const frame = `
@@ -65,10 +65,10 @@
         <nav class="side-nav">${navLinks("side-link")}</nav>
         <div class="side-foot">
           <div class="privacy-note">
-            <i class="fa-solid fa-shield-halved"></i>
+            <i class="ph-duotone ph-shield-check"></i>
             <p>Your expenses never leave this device.</p>
           </div>
-          <a class="credit" href="https://ayushrathour.site" target="_blank" rel="noopener noreferrer">v18.0 · AR.dev</a>
+          <a class="credit" href="https://ayushrathour.site" target="_blank" rel="noopener noreferrer">v18.3 · AR.dev</a>
         </div>
       </aside>
 
@@ -85,11 +85,11 @@
               <span class="chip-amount">₹<span id="header-month-total">0</span></span>
             </div>
             <button type="button" class="icon-btn" id="lock-now" aria-label="Lock FinTrack" title="Lock FinTrack">
-              <i class="fa-solid fa-lock"></i>
+              <i class="ph-duotone ph-lock-key"></i>
             </button>
             <button type="button" class="icon-btn" id="theme-quick" aria-label="Switch theme"></button>
             <button type="button" class="btn btn-primary add-top" data-open-sheet>
-              <i class="fa-solid fa-plus"></i> Add expense
+              <i class="ph-bold ph-plus"></i> Add expense
             </button>
           </div>
         </header>
@@ -98,7 +98,7 @@
     </div>
 
     <nav class="bottom-nav" aria-label="Primary">${navLinks("bn-link")}</nav>
-    <button type="button" class="fab" data-open-sheet aria-label="Add expense"><i class="fa-solid fa-plus"></i></button>
+    <button type="button" class="fab" data-open-sheet aria-label="Add expense"><i class="ph-bold ph-plus"></i></button>
 
     <!-- Add / edit expense -->
     <div class="sheet-backdrop" id="sheet" hidden>
@@ -106,7 +106,7 @@
         <div class="sheet-grab" aria-hidden="true"></div>
         <header class="sheet-head">
           <h2 id="sheet-title">Add expense</h2>
-          <button type="button" class="icon-btn" data-close-sheet aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" class="icon-btn" data-close-sheet aria-label="Close"><i class="ph-bold ph-x"></i></button>
         </header>
         <form id="expense-form" novalidate>
           <div class="amount-field">
@@ -130,13 +130,13 @@
               ${cats
                 .map(
                   ([k, ic, lb], i) => `<button type="button" class="cat-btn${i === 0 ? " active" : ""}" data-cat="${k}">
-                    <span class="cat-btn-icon cat-${k}"><i class="fa-solid ${ic}"></i></span>
+                    <span class="cat-btn-icon cat-${k}"><i class="ph-duotone ${ic}"></i></span>
                     <span class="cat-btn-label">${lb}</span></button>`,
                 )
                 .join("")}
             </div>
           </div>
-          <button type="submit" class="btn-record"><i class="fa-solid fa-plus"></i> Add expense</button>
+          <button type="submit" class="btn-record"><i class="ph-bold ph-plus"></i> Add expense</button>
         </form>
       </section>
     </div>
@@ -150,9 +150,9 @@
         <div id="pin-dots" class="pin-dots" role="status"><span></span><span></span><span></span><span></span></div>
         <div class="pin-keypad" role="group" aria-label="PIN keypad">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" data-key="${n}">${n}</button>`).join("")}
-          <button type="button" class="pin-key pin-action" data-action="clear" aria-label="Delete"><i class="fa-solid fa-delete-left"></i></button>
+          <button type="button" class="pin-key pin-action" data-action="clear" aria-label="Delete"><i class="ph-bold ph-backspace"></i></button>
           <button type="button" class="pin-key" data-key="0">0</button>
-          <button type="button" class="pin-key pin-action pin-go" data-action="submit" aria-label="Submit"><i class="fa-solid fa-check"></i></button>
+          <button type="button" class="pin-key pin-action pin-go" data-action="submit" aria-label="Submit"><i class="ph-bold ph-check"></i></button>
         </div>
         <p id="pin-msg" class="pin-error" style="display:none" role="alert"></p>
         <p id="pin-retry-msg" class="pin-retry" style="display:none" role="status"></p>
@@ -162,7 +162,7 @@
     <!-- Custom export -->
     <div id="export-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="export-title">
       <div class="modal-box modal-wide">
-        <div class="modal-icon-wrap"><i class="fa-solid fa-file-arrow-down"></i></div>
+        <div class="modal-icon-wrap"><i class="ph-duotone ph-file-arrow-down"></i></div>
         <h3 id="export-title">Custom export</h3>
         <p>Choose a period and category, then export what matches.</p>
         <div class="mfield">
@@ -196,8 +196,8 @@
         </div>
         <div id="export-preview-count" class="export-count">Matching transactions: 0</div>
         <div class="modal-btns">
-          <button type="button" class="mbtn mbtn-primary" id="confirm-export-pdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-          <button type="button" class="mbtn mbtn-outline" id="confirm-export-json"><i class="fa-solid fa-file-code"></i> JSON</button>
+          <button type="button" class="mbtn mbtn-primary" id="confirm-export-pdf"><i class="ph-duotone ph-file-pdf"></i> PDF</button>
+          <button type="button" class="mbtn mbtn-outline" id="confirm-export-json"><i class="ph-duotone ph-file-code"></i> JSON</button>
           <button type="button" class="mbtn mbtn-ghost" id="cancel-export">Cancel</button>
         </div>
       </div>
@@ -206,7 +206,7 @@
     <!-- Import -->
     <div id="import-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="import-title">
       <div class="modal-box">
-        <div class="modal-icon-wrap"><i class="fa-solid fa-upload"></i></div>
+        <div class="modal-icon-wrap"><i class="ph-duotone ph-upload-simple"></i></div>
         <h3 id="import-title">Import preview</h3>
         <p id="import-summary">0 transactions detected.</p>
         <div class="modal-btns">
@@ -220,7 +220,7 @@
     <!-- Confirm -->
     <div id="confirm-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="modal-box">
-        <div class="modal-icon-wrap modal-icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="modal-icon-wrap modal-icon-danger"><i class="ph-duotone ph-warning"></i></div>
         <h3 id="confirm-title">Confirm</h3>
         <p id="confirm-msg">Are you sure?</p>
         <div class="modal-btns">

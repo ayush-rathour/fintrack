@@ -1,4 +1,4 @@
-const CACHE_NAME = "fintrack-expense-v18.0";
+const CACHE_NAME = "fintrack-expense-v18.3";
 
 const APP_SHELL = [
   "/",
@@ -12,12 +12,12 @@ const APP_SHELL = [
   "/js/script.js",
   "/js/home.js",
   "/manifest.json",
-  "/assets/icons/favicon.svg",
-  "/assets/icons/icon.svg",
-  "/assets/icons/icon-192.png",
-  "/assets/icons/icon-512.png",
+  "/assets/icons/icon.png",
   "https://cdn.jsdelivr.net/npm/chart.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css",
+  "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css",
+  "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/Phosphor-Duotone.woff2",
+  "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css",
+  "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/Phosphor-Bold.woff2",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js",
   "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap",

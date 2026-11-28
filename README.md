@@ -1,4 +1,4 @@
-# FinTrack v18.0 - Personal Expense Tracker (PWA)
+# FinTrack v18.3 - Personal Expense Tracker (PWA)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Built with HTML5](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
@@ -185,8 +185,8 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 
 - **Installable** on Android, iOS, Windows, macOS, and Linux, with standalone display mode and a dedicated app icon/screenshot.
 - **App shortcuts** (long-press the icon on supported platforms) for "Add Expense" and "View Insights."
-- **Offline-first caching**: the service worker pre-caches the app shell (HTML, CSS, JS, manifest, icon) plus the Chart.js, Bootstrap Icons, and Google Fonts CDN assets on install, serves cached responses instantly, and refreshes the cache in the background on every fetch (stale-while-revalidate style). Navigation requests fall back to the cached `index.html` if the network is unavailable.
-- **Automatic cache versioning**: the service worker's cache name is tied to the app version (currently `fintrack-expense-v18.0`), and old caches are purged on activation.
+- **Offline-first caching**: the service worker pre-caches the app shell (HTML, CSS, JS, manifest, icon) plus the Chart.js, Phosphor Icons, and Google Fonts CDN assets on install, serves cached responses instantly, and refreshes the cache in the background on every fetch (stale-while-revalidate style). Navigation requests fall back to the cached `index.html` if the network is unavailable.
+- **Automatic cache versioning**: the service worker's cache name is tied to the app version (currently `fintrack-expense-v18.3`), and old caches are purged on activation.
 
 ---
 
@@ -199,7 +199,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 | Scripting           | Vanilla JavaScript (ES6+)                                                      |
 | Data Visualisation  | Chart.js                                                                       |
 | PDF Generation      | jsPDF + jsPDF-AutoTable                                                        |
-| Icons               | Font Awesome (primary, used across the UI), Bootstrap Icons (cached by the SW) |
+| Icons               | Phosphor Icons (duotone + bold weights, used across the UI) |
 | Fonts               | Google Fonts: Bricolage Grotesque (display), Figtree (body)                    |
 | Offline Support     | Service Worker (cache-first with background refresh)                           |
 | Storage             | Browser `localStorage`                                                         |
@@ -209,7 +209,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 
 **Build Process:** None (no package manager, bundler, or framework required.)
 
-**CDNs Used:** Chart.js, jsPDF, jsPDF-AutoTable, Font Awesome, Google Fonts (SUSE), Bootstrap Icons (cached asset).
+**CDNs Used:** Chart.js, jsPDF, jsPDF-AutoTable, Phosphor Icons, Google Fonts.
 
 ---
 
@@ -232,17 +232,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 │   └── home.js           # Dashboard-only widgets
 ├── assets/
 │   └── icons/
-│       ├── favicon.svg            # Bold tab/in-app mark (used at small sizes)
-│       ├── icon.svg               # Full-detail app icon (with axes)
-│       ├── icon-maskable.svg      # Full-bleed version for Android adaptive icons
-│       ├── favicon.ico            # 16, 32, 48, 64, 128, 256 px
-│       ├── favicon-16x16.png
-│       ├── favicon-32x32.png
-│       ├── apple-touch-icon.png   # 180 px, opaque
-│       ├── icon-96.png            # PWA shortcut icon
-│       ├── icon-192.png
-│       ├── icon-512.png
-│       └── icon-maskable-512.png
+│       └── icon.png               # Single app icon (512 px) used for favicon, PWA, iOS and in-app logo
 ├── LICENCE
 └── README.md
 ```
@@ -288,7 +278,7 @@ Ensure the following are present in the project root:
 - `script.js`
 - `manifest.json`
 - `service-worker.js`
-- `assets/icons/icon-512.png`
+- `assets/icons/icon.png`
 
 ### 3. Start a Local Server (Recommended)
 
@@ -327,7 +317,7 @@ Visit `http://localhost:8000` in your browser. The service worker registers auto
 | Import validation          | `script.js` `importFile` change handler & `parseCSVLine()`                                     |
 | Auto-lock durations        | `index.html` `.timer-seg` buttons + `script.js` `initTimerSegments()`                          |
 | Service Worker cache       | `service-worker.js` `CACHE_NAME`, `APP_SHELL`                                                  |
-| Application icon           | `assets/icons/` (edit the SVGs, then re-export the PNG/ICO sizes)                              |
+| Application icon           | `assets/icons/icon.png` (the only icon file; replace it with a 512×512 PNG)                    |
 | PWA metadata               | `manifest.json`                                                                                |
 
 ---
@@ -398,7 +388,7 @@ Tested on the latest stable releases of Chrome, Edge, Firefox, Safari, Brave, Op
 
 ---
 
-# What's new in v18.0
+# What's new in v18.3
 
 - Redesigned UI (Midnight Sapphire dark theme, Ivory light theme), fully responsive from 320px phones to wide desktops.
 - Multi-page structure; the PIN stays unlocked across pages within a browser tab.
@@ -446,8 +436,7 @@ These aim to grow FinTrack from a dedicated expense tracker into a fuller person
 
 - **Chart.js** interactive data visualisation.
 - **jsPDF** & **jsPDF-AutoTable** client-side PDF report generation.
-- **Font Awesome** primary iconography throughout the UI.
-- **Bootstrap Icons** cached as a PWA asset.
+- **Phosphor Icons** (duotone + bold) primary iconography throughout the UI.
 - **Google Fonts (Bricolage Grotesque, Figtree)** typefaces.
 
 ### Inspiration

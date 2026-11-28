@@ -46,21 +46,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
     <meta name="twitter:creator" content="@ayushrathour" />
-    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48" />
-    <link
-      rel="icon"
-      href="assets/icons/favicon-32x32.png"
-      type="image/png"
-      sizes="32x32"
-    />
-    <link
-      rel="icon"
-      href="assets/icons/favicon-16x16.png"
-      type="image/png"
-      sizes="16x16"
-    />
-    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" href="assets/icons/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icons/icon.png" />
     <meta name="theme-color" content="#060a14" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -76,10 +63,8 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
-    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
 
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="manifest" href="manifest.json" />
@@ -119,11 +104,11 @@
             </div>
             <div class="stepper" role="group" aria-label="Choose month">
               <button type="button" id="month-prev" aria-label="Previous month">
-                <i class="fa-solid fa-chevron-left"></i>
+                <i class="ph-bold ph-caret-left"></i>
               </button>
               <span id="month-label" aria-live="polite"></span>
               <button type="button" id="month-next" aria-label="Next month">
-                <i class="fa-solid fa-chevron-right"></i>
+                <i class="ph-bold ph-caret-right"></i>
               </button>
             </div>
           </div>
@@ -207,7 +192,7 @@
           </div>
           <div class="bud-actions">
             <button type="button" class="btn btn-ghost" data-open-sheet>
-              <i class="fa-solid fa-plus"></i> Add expense
+              <i class="ph-bold ph-plus"></i> Add expense
             </button>
             <a class="btn btn-soft" href="settings.html#budget">Edit budget</a>
           </div>
@@ -230,7 +215,7 @@
           ></ul>
           <div id="empty-state" class="empty-state">
             <div class="empty-icon-wrap">
-              <i class="fa-solid fa-receipt"></i>
+              <i class="ph-duotone ph-receipt"></i>
             </div>
             <p id="empty-title">No expenses yet</p>
             <small id="empty-text"
@@ -243,7 +228,7 @@
               id="empty-add"
               data-open-sheet
             >
-              <i class="fa-solid fa-plus"></i> Add expense
+              <i class="ph-bold ph-plus"></i> Add expense
             </button>
           </div>
         </section>

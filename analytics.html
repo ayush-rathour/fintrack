@@ -27,11 +27,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="FinTrack - Free Expense Tracker PWA" />
     <meta name="twitter:creator" content="@ayushrathour" />
-    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="assets/icons/favicon-32x32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="assets/icons/favicon-16x16.png" type="image/png" sizes="16x16" />
-    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" href="assets/icons/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icons/icon.png" />
     <meta name="theme-color" content="#060a14" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -41,7 +38,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="manifest" href="manifest.json" />
@@ -58,36 +56,36 @@
         <section class="card c-8">
           <div class="chart-card-head">
             <div class="chart-card-title"><span class="chart-title-dot" style="background: var(--primary)"></span><h2 class="card-title">Daily spending</h2></div>
-            <button type="button" class="icon-btn sm" id="export-trend-chart" title="Download as image" aria-label="Download Daily spending as image"><i class="fa-solid fa-download"></i></button>
+            <button type="button" class="icon-btn sm" id="export-trend-chart" title="Download as image" aria-label="Download Daily spending as image"><i class="ph-duotone ph-download-simple"></i></button>
           </div>
           
           <div class="chart-wrap">
             <canvas id="trendChart"></canvas>
-            <div class="chart-empty" id="trendChart-empty"><i class="fa-solid fa-chart-line"></i><p>No spending data for this period</p></div>
+            <div class="chart-empty" id="trendChart-empty"><i class="ph-duotone ph-chart-line-up"></i><p>No spending data for this period</p></div>
           </div>
           
         </section>
         <section class="card c-4">
           <div class="chart-card-head">
             <div class="chart-card-title"><span class="chart-title-dot" style="background: var(--c-shopping)"></span><h2 class="card-title">By category</h2></div>
-            <button type="button" class="icon-btn sm" id="export-donut-chart" title="Download as image" aria-label="Download By category as image"><i class="fa-solid fa-download"></i></button>
+            <button type="button" class="icon-btn sm" id="export-donut-chart" title="Download as image" aria-label="Download By category as image"><i class="ph-duotone ph-download-simple"></i></button>
           </div>
           
           <div class="chart-wrap chart-wrap-donut">
             <canvas id="categoryChart"></canvas>
-            <div class="chart-empty" id="categoryChart-empty"><i class="fa-solid fa-chart-pie"></i><p>No spending data for this period</p></div>
+            <div class="chart-empty" id="categoryChart-empty"><i class="ph-duotone ph-chart-pie-slice"></i><p>No spending data for this period</p></div>
           </div>
           <div id="category-legend" class="cat-legend"></div>
         </section>
         <section class="card ">
           <div class="chart-card-head">
             <div class="chart-card-title"><span class="chart-title-dot" style="background: var(--gold)"></span><h2 class="card-title">Weekly comparison</h2></div>
-            <button type="button" class="icon-btn sm" id="export-weekly-chart" title="Download as image" aria-label="Download Weekly comparison as image"><i class="fa-solid fa-download"></i></button>
+            <button type="button" class="icon-btn sm" id="export-weekly-chart" title="Download as image" aria-label="Download Weekly comparison as image"><i class="ph-duotone ph-download-simple"></i></button>
           </div>
           <div class="weekly-summary" id="weekly-summary"></div>
           <div class="chart-wrap">
             <canvas id="weeklyChart"></canvas>
-            <div class="chart-empty" id="weeklyChart-empty"><i class="fa-solid fa-chart-column"></i><p>No expenses in the last 8 weeks</p></div>
+            <div class="chart-empty" id="weeklyChart-empty"><i class="ph-duotone ph-chart-bar"></i><p>No expenses in the last 8 weeks</p></div>
           </div>
           
         </section>

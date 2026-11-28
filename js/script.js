@@ -1,5 +1,5 @@
 // =====================================================
-// FinTrack v18.0 - script.js (multi-page engine)
+// FinTrack v18.3 - script.js (multi-page engine)
 // =====================================================
 
 // =====================================================
@@ -39,14 +39,14 @@ let chartTrend = null,
 // =====================================================
 
 const CAT = {
-  food: { icon: "fa-solid fa-carrot", label: "Food & Dining" },
-  travel: { icon: "fa-solid fa-car", label: "Travel" },
-  shopping: { icon: "fa-solid fa-bag-shopping", label: "Shopping" },
-  health: { icon: "fa-solid fa-heart-pulse", label: "Health" },
-  entertainment: { icon: "fa-solid fa-gamepad", label: "Entertainment" },
-  bills: { icon: "fa-solid fa-receipt", label: "Bills" },
-  education: { icon: "fa-solid fa-book", label: "Education" },
-  other: { icon: "fa-solid fa-border-all", label: "Other" },
+  food: { icon: "ph-duotone ph-fork-knife", label: "Food & Dining" },
+  travel: { icon: "ph-duotone ph-car", label: "Travel" },
+  shopping: { icon: "ph-duotone ph-shopping-bag", label: "Shopping" },
+  health: { icon: "ph-duotone ph-heartbeat", label: "Health" },
+  entertainment: { icon: "ph-duotone ph-game-controller", label: "Entertainment" },
+  bills: { icon: "ph-duotone ph-receipt", label: "Bills" },
+  education: { icon: "ph-duotone ph-book-open", label: "Education" },
+  other: { icon: "ph-duotone ph-dots-nine", label: "Other" },
 };
 
 const CAT_COLORS = {
@@ -94,8 +94,8 @@ function applyTheme(mode) {
   if (quick) {
     quick.innerHTML =
       mode === "dark"
-        ? '<i class="fa-solid fa-sun"></i>'
-        : '<i class="fa-solid fa-moon"></i>';
+        ? '<i class="ph-duotone ph-sun"></i>'
+        : '<i class="ph-duotone ph-moon"></i>';
     quick.setAttribute(
       "aria-label",
       mode === "dark" ? "Switch to light theme" : "Switch to dark theme",
@@ -375,10 +375,10 @@ function animateNumber(el, target, decimals = 2, duration = 500) {
 
 function showToast(msg, type = "info") {
   const icons = {
-    success: "fa-solid fa-circle-check",
-    error: "fa-solid fa-circle-xmark",
-    info: "fa-solid fa-circle-info",
-    warning: "fa-solid fa-circle-exclamation",
+    success: "ph-duotone ph-check-circle",
+    error: "ph-duotone ph-x-circle",
+    info: "ph-duotone ph-info",
+    warning: "ph-duotone ph-warning-circle",
   };
 
   const t = document.createElement("div");
@@ -400,7 +400,7 @@ function showUndoToast(msg, onUndo, duration = 5000) {
   const t = document.createElement("div");
   t.className = "toast info toast-undo";
   t.innerHTML = `
-    <i class="fa-solid fa-trash"></i>
+    <i class="ph-duotone ph-trash"></i>
     <span>${msg}</span>
     <button type="button" class="toast-undo-btn">Undo</button>
     <div class="toast-progress" style="animation-duration:${duration}ms;"></div>`;
@@ -557,7 +557,7 @@ function editExpense(id) {
   // Visual editing indicator on form
   document.querySelector(".form-card").classList.add("editing-mode");
   document.querySelector(".btn-record").innerHTML =
-    '<i class="fa-solid fa-floppy-disk"></i> Save changes';
+    '<i class="ph-duotone ph-floppy-disk"></i> Save changes';
 
   // Dim the item being edited
   document.querySelectorAll(".expense-item").forEach((el) => {
@@ -573,7 +573,7 @@ function cancelEdit() {
   editingId = null;
   document.querySelector(".form-card").classList.remove("editing-mode");
   document.querySelector(".btn-record").innerHTML =
-    '<i class="fa-solid fa-plus"></i> Add expense';
+    '<i class="ph-bold ph-plus"></i> Add expense';
   $id("sheet-title").textContent = "Add expense";
   document
     .querySelectorAll(".expense-item")
@@ -704,10 +704,10 @@ function renderExpenseList() {
           <span class="exp-cat-badge badge-${e.cat}">${cat.label}</span>
         </div>
       </div>
-      <span class="exp-amount">−₹${fmt(e.amount)}</span>
+      <span class="exp-amount">₹${fmt(e.amount)}</span>
       <div class="exp-actions">
-        <button type="button" class="exp-edit" onclick="editExpense(${e.id})" aria-label="Edit ${escapeHtml(e.desc)}"><i class="fa-solid fa-pen"></i></button>
-        <button type="button" class="exp-delete" onclick="deleteExpense(${e.id})" aria-label="Delete ${escapeHtml(e.desc)}"><i class="fa-solid fa-trash"></i></button>
+        <button type="button" class="exp-edit" onclick="editExpense(${e.id})" aria-label="Edit ${escapeHtml(e.desc)}"><i class="ph-duotone ph-pencil-simple"></i></button>
+        <button type="button" class="exp-delete" onclick="deleteExpense(${e.id})" aria-label="Delete ${escapeHtml(e.desc)}"><i class="ph-duotone ph-trash"></i></button>
       </div>`;
 
     let el = list.querySelector(`.expense-item[data-id="${e.id}"]`);
@@ -985,14 +985,14 @@ document.querySelectorAll(".sort-btn[data-sort]").forEach((btn) => {
           (isDate && activeSort === "date-asc") ||
           (!isDate && activeSort === "amount-asc");
         icon.className =
-          "fa-solid sort-icon " +
+          "ph-bold sort-icon " +
           (isDate
             ? isAsc
-              ? "fa-arrow-up-short-wide"
-              : "fa-arrow-down-short-wide"
+              ? "ph-sort-ascending"
+              : "ph-sort-descending"
             : isAsc
-              ? "fa-arrow-up-wide-short"
-              : "fa-arrow-down-wide-short");
+              ? "ph-sort-ascending"
+              : "ph-sort-descending");
       }
     });
 
@@ -1051,38 +1051,53 @@ $id("search-input").addEventListener("input", () => {
 });
 
 // =====================================================
-// INSIGHTS - expandable detail cards
+// INSIGHTS - month hero + expandable insight cards
 // =====================================================
 
 function renderInsights() {
   const container = $id("insights-container");
 
+  // ── Empty state ─────────────────────────────────────
   if (!expenses.length) {
     container.innerHTML = `
-      <div class="insight-card">
-        <div class="ins-icon" style="background:var(--primary-light);">
-          <i class="fa-solid fa-lightbulb" style="color:var(--primary);"></i>
-        </div>
-        <div class="ins-body">
-          <div class="ins-title">No data yet</div>
-          <div class="ins-text">Start adding expenses to get useful insights about your spending.</div>
-        </div>
+      <div class="card ins-empty">
+        <div class="ins-empty-ico"><i class="ph-duotone ph-lightbulb"></i></div>
+        <h2 class="ins-empty-title">No insights yet</h2>
+        <p class="ins-empty-text">Add a few expenses and FinTrack will start spotting patterns: where your money goes, how this week compares, and what repeats.</p>
+        <button type="button" class="btn btn-primary" data-open-sheet><i class="ph-bold ph-plus"></i> Add an expense</button>
       </div>`;
     return;
   }
 
-  const now = new Date();
-  const grandTotal = expenses.reduce((s, e) => s + e.amount, 0);
-  const cards = [];
+  // ── Helpers ─────────────────────────────────────────
+  const pad = (n) => String(n).padStart(2, "0");
+  const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dateOf = (s) => new Date(s + "T00:00:00");
+  const sum = (arr) => arr.reduce((s, e) => s + e.amount, 0);
+  const ck = (k) => (CAT[k] ? k : "other");
+  const catVar = (k) => `var(--c-${ck(k)})`;
+  const money = (n) => "₹" + fmt(n);
+  const big = (n) => {
+    const [i, d] = fmt(n).split(".");
+    return `<span class="ins-cur">₹</span>${i}<span class="ins-dec">.${d}</span>`;
+  };
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-  // ── Card 1: This Month ──────────────────────────────
-  const thisMonthExp = expenses.filter((e) => {
-    const d = new Date(e.date + "T00:00:00");
-    return (
-      d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
-    );
+  const now = new Date();
+  const grandTotal = sum(expenses);
+
+  // Daily totals (all time) for the 14-day strip
+  const dayTotals = {};
+  expenses.forEach((e) => {
+    dayTotals[e.date] = (dayTotals[e.date] || 0) + e.amount;
   });
-  const monthTotal = thisMonthExp.reduce((s, e) => s + e.amount, 0);
+
+  // ── This month ──────────────────────────────────────
+  const thisMonthExp = expenses.filter((e) => {
+    const d = dateOf(e.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const monthTotal = sum(thisMonthExp);
   const monthCount = thisMonthExp.length;
   const monthDays = new Set(thisMonthExp.map((e) => e.date)).size;
   const monthAvg = monthDays > 0 ? monthTotal / monthDays : 0;
@@ -1090,403 +1105,475 @@ function renderInsights() {
   thisMonthExp.forEach((e) => {
     monthCatTotals[e.cat] = (monthCatTotals[e.cat] || 0) + e.amount;
   });
-  const monthTopCats = Object.entries(monthCatTotals)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3);
-  const monthMax = thisMonthExp.length
-    ? thisMonthExp.reduce(
-        (m, e) => (e.amount > m.amount ? e : m),
-        thisMonthExp[0],
-      )
+  const monthCats = Object.entries(monthCatTotals).sort((a, b) => b[1] - a[1]);
+  const monthMax = monthCount
+    ? thisMonthExp.reduce((m, e) => (e.amount > m.amount ? e : m), thisMonthExp[0])
     : null;
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const pace = monthTotal > 0 ? (monthTotal / now.getDate()) * daysInMonth : 0;
+  const budget = parseFloat(localStorage.getItem("ft_budget") || "0");
+  const monthLabel = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
-  cards.push({
-    id: "month",
-    icon: `<i class="fa-solid fa-calendar" style="color:var(--primary);"></i>`,
-    iconBg: "var(--primary-soft)",
-    title: "This Month",
-    text: `You logged <b>${monthCount}</b> expense${monthCount !== 1 ? "s" : ""} this month, totaling <b>₹${fmt(monthTotal)}</b>.`,
-    tip:
-      monthTotal > 10000
-        ? "Over ₹10K this month - consider reviewing your spending."
-        : "Spending looks balanced. Keep it up!",
-    detail: () => {
-      const rows = monthTopCats
-        .map(([cat, amt]) => {
-          const info = CAT[cat] || CAT.other;
-          const pct =
-            monthTotal > 0 ? ((amt / monthTotal) * 100).toFixed(1) : 0;
-          return `<div class="ins-detail-row">
-          <span class="ins-detail-label"><i class="${info.icon}"></i> ${info.label}</span>
-          <div class="ins-detail-bar-wrap"><div class="ins-detail-bar" style="width:${pct}%"></div></div>
-          <span class="ins-detail-val">₹${fmt(amt)} <span class="ins-detail-pct">${pct}%</span></span>
-        </div>`;
-        })
-        .join("");
-      const maxRow = monthMax
-        ? `<div class="ins-detail-stat-row"><span>Biggest expense</span><span><b>₹${fmt(monthMax.amount)}</b> on ${escapeHtml(monthMax.desc)}</span></div>`
-        : "";
-      return `
-        <div class="ins-detail-stats">
-          <div class="ins-detail-stat-pill"><span class="idsp-label">Total</span><span class="idsp-val">₹${fmt(monthTotal)}</span></div>
-          <div class="ins-detail-stat-pill"><span class="idsp-label">Expenses</span><span class="idsp-val">${monthCount}</span></div>
-          <div class="ins-detail-stat-pill"><span class="idsp-label">Daily avg</span><span class="idsp-val">₹${fmt(monthAvg)}</span></div>
-          <div class="ins-detail-stat-pill"><span class="idsp-label">Active days</span><span class="idsp-val">${monthDays}</span></div>
-        </div>
-        <div class="ins-detail-section-title">Top categories this month</div>
-        <div class="ins-detail-rows">${rows || '<p class="ins-detail-empty">No category data</p>'}</div>
-        ${maxRow ? `<div class="ins-detail-section-title" style="margin-top:12px;">Highlight</div><div class="ins-detail-rows">${maxRow}</div>` : ""}`;
-    },
+  // ── Week vs week ────────────────────────────────────
+  const sevenAgo = new Date(now);
+  sevenAgo.setDate(now.getDate() - 7);
+  const fourteenAgo = new Date(now);
+  fourteenAgo.setDate(now.getDate() - 14);
+  const thisWeekItems = expenses.filter((e) => dateOf(e.date) >= sevenAgo);
+  const lastWeekItems = expenses.filter((e) => {
+    const d = dateOf(e.date);
+    return d >= fourteenAgo && d < sevenAgo;
   });
+  const thisWeek = sum(thisWeekItems);
+  const lastWeek = sum(lastWeekItems);
+  const weekDiff = thisWeek - lastWeek;
+  const weekPct = lastWeek > 0 ? Math.round(Math.abs(weekDiff / lastWeek) * 100) : null;
 
-  // ── Card 2: Top Category ────────────────────────────
+  // ── Hero: 14-day strip ──────────────────────────────
+  const strip = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    strip.push({
+      d,
+      amt: dayTotals[keyOf(d)] || 0,
+      today: i === 0,
+    });
+  }
+  const stripMax = Math.max(...strip.map((s) => s.amt), 0);
+  const peak = stripMax > 0 ? strip.find((s) => s.amt === stripMax) : null;
+  const dayLabel = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const readDefault = peak
+    ? `<b>Peak day</b> · ${dayLabel(peak.d)} · ${money(peak.amt)}`
+    : "No spending in the last 14 days";
+
+  const barsHtml = strip
+    .map((s) => {
+      const h = stripMax > 0 && s.amt > 0 ? Math.max((s.amt / stripMax) * 100, 6) : 0;
+      return `<button type="button" class="ins-bar${s.today ? " is-today" : ""}${s.amt === stripMax && stripMax > 0 ? " is-peak" : ""}${s.amt === 0 ? " is-zero" : ""}"
+        data-read="<b>${dayLabel(s.d)}</b> · ${s.amt > 0 ? money(s.amt) : "No spending"}"
+        aria-label="${dayLabel(s.d)}: ${s.amt > 0 ? money(s.amt) : "no spending"}">
+        <span class="ins-bar-track"><span class="ins-bar-fill" style="height:${h}%"></span></span>
+        <span class="ins-bar-lbl">${s.d.toLocaleDateString("en-US", { weekday: "narrow" })}</span>
+      </button>`;
+    })
+    .join("");
+
+  // ── Hero: category mix ──────────────────────────────
+  const mixHtml = monthCats.length
+    ? `<div class="ins-seg" role="img" aria-label="This month by category">${monthCats
+        .map(([c, a]) => `<span style="flex:${a};background:${catVar(c)}" title="${CAT[ck(c)].label}"></span>`)
+        .join("")}</div>
+      <ul class="ins-legend">${monthCats
+        .slice(0, 3)
+        .map(([c, a]) => {
+          const info = CAT[ck(c)];
+          const p = monthTotal > 0 ? Math.round((a / monthTotal) * 100) : 0;
+          return `<li style="--c:${catVar(c)}"><span class="ins-dot"></span><span class="ins-lg-name">${info.label}</span><span class="ins-lg-amt">${money(a)}</span><span class="ins-lg-pct">${p}%</span></li>`;
+        })
+        .join("")}</ul>`
+    : `<p class="ins-muted">Nothing logged this month yet.</p>`;
+
+  // ── Hero: delta chip, budget, tip ───────────────────
+  let deltaHtml = "";
+  if (weekPct !== null && weekDiff !== 0) {
+    const up = weekDiff > 0;
+    deltaHtml = `<span class="ins-delta ${up ? "up" : "down"}"><i class="ph-duotone ${up ? "ph-trend-up" : "ph-trend-down"}"></i>${up ? "+" : "−"}${weekPct}%</span><span class="ins-delta-note">vs the previous 7 days</span>`;
+  } else if (thisWeek > 0) {
+    deltaHtml = `<span class="ins-delta flat"><i class="ph-bold ph-minus"></i>${money(thisWeek)}</span><span class="ins-delta-note">in the last 7 days</span>`;
+  }
+
+  let budgetHtml = "";
+  if (budget > 0) {
+    const used = (monthTotal / budget) * 100;
+    const cls = used >= 100 ? " budget-over" : used >= 80 ? " budget-warn" : "";
+    const left = budget - monthTotal;
+    budgetHtml = `<div class="ins-budget">
+      <div class="ins-budget-top"><span>Monthly budget</span><b>${Math.round(used)}% used</b></div>
+      <div class="budget-track"><div class="budget-fill${cls}" style="width:${Math.min(used, 100)}%"></div></div>
+      <div class="ins-budget-note">${left < 0 ? `Over by ${money(Math.abs(left))}` : `${money(left)} left of ${money(budget)}`}</div>
+    </div>`;
+  } else {
+    budgetHtml = `<a class="ins-budget-link" href="settings.html"><i class="ph-duotone ph-target"></i> Set a monthly budget to track it here</a>`;
+  }
+
+  const heroText = monthCount
+    ? `You logged <b>${plural(monthCount, "expense")}</b> across <b>${plural(monthDays, "day")}</b> this month.`
+    : `Nothing logged this month yet. Here is how the last two weeks looked.`;
+  const heroTip = !monthCount
+    ? "Add today's expenses to keep your insights fresh."
+    : monthTotal > 10000
+      ? "Over ₹10K this month - consider reviewing your spending."
+      : "Spending looks balanced. Keep it up!";
+
+  const heroHtml = `
+    <section class="card ins-hero">
+      <div class="ins-hero-main">
+        <div class="ins-eyebrow"><span class="ins-live"></span>${monthLabel}</div>
+        <div class="ins-hero-amt">${big(monthTotal)}</div>
+        ${deltaHtml ? `<div class="ins-delta-row">${deltaHtml}</div>` : ""}
+        <p class="ins-hero-text">${heroText}</p>
+        ${monthMax ? `<p class="ins-hero-hl"><i class="ph-duotone ph-coins"></i> Biggest: <b>${money(monthMax.amount)}</b> on ${escapeHtml(monthMax.desc)}</p>` : ""}
+        ${budgetHtml}
+        <div class="ins-tip"><i class="ph-duotone ph-lightbulb"></i><span>${heroTip}</span></div>
+      </div>
+      <div class="ins-hero-side">
+        <div class="ins-panel">
+          <div class="ins-panel-head"><span class="ins-panel-title">Last 14 days</span><span class="ins-read" id="ins-read" aria-live="polite">${readDefault}</span></div>
+          <div class="ins-spark" data-default="${readDefault.replace(/"/g, "&quot;")}">${barsHtml}</div>
+        </div>
+        <div class="ins-panel">
+          <div class="ins-panel-head"><span class="ins-panel-title">This month by category</span></div>
+          ${mixHtml}
+        </div>
+      </div>
+      <div class="ins-stats">
+        <div class="ins-stat"><span class="ins-stat-lbl">Expenses</span><span class="ins-stat-val">${monthCount}</span></div>
+        <div class="ins-stat"><span class="ins-stat-lbl">Daily average</span><span class="ins-stat-val">${money(monthAvg)}</span></div>
+        <div class="ins-stat"><span class="ins-stat-lbl">Active days</span><span class="ins-stat-val">${monthDays}<small> / ${daysInMonth}</small></span></div>
+        <div class="ins-stat"><span class="ins-stat-lbl">Month-end pace</span><span class="ins-stat-val">${pace > 0 ? money(pace) : "-"}</span></div>
+      </div>
+    </section>`;
+
+  // ── Detail-panel building blocks ────────────────────
+  const pill = (label, val, color) =>
+    `<div class="ins-detail-stat-pill"><span class="idsp-label">${label}</span><span class="idsp-val"${color ? ` style="color:${color}"` : ""}>${val}</span></div>`;
+  const pills = (arr) => `<div class="ins-detail-stats">${arr.join("")}</div>`;
+  const section = (title, body) =>
+    `<div class="ins-detail-section"><div class="ins-detail-section-title">${title}</div>${body}</div>`;
+  const rows = (html, empty) =>
+    `<div class="ins-detail-rows">${html || `<p class="ins-detail-empty">${empty}</p>`}</div>`;
+  const barRow = ({ label, pct, color, val, extra, hl, minw }) =>
+    `<div class="ins-detail-row${hl ? " ins-detail-row-highlight" : ""}">
+      <span class="ins-detail-label"${minw ? ` style="min-width:${minw}px"` : ""}>${label}</span>
+      <div class="ins-detail-bar-wrap"><div class="ins-detail-bar" style="width:${pct}%${color ? `;background:${color}` : ""}"></div></div>
+      <span class="ins-detail-val">${val}${extra ? ` <span class="ins-detail-pct">${extra}</span>` : ""}</span>
+    </div>`;
+  const kvRow = (left, right) =>
+    `<div class="ins-detail-stat-row"><span>${left}</span><span>${right}</span></div>`;
+
+  const cards = [];
+
+  // ── Card: Top category ──────────────────────────────
   const catTotals = {};
   expenses.forEach((e) => {
     catTotals[e.cat] = (catTotals[e.cat] || 0) + e.amount;
   });
-  const topCatEntry = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+  const allCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+  const topCatEntry = allCats[0];
 
   if (topCatEntry) {
-    const pct = ((topCatEntry[1] / grandTotal) * 100).toFixed(1);
-    const catInfo = CAT[topCatEntry[0]] || CAT.other;
-    const col =
-      (isDark() ? CAT_COLORS_DARK : CAT_COLORS)[topCatEntry[0]] || "#616161";
-    const iconBg = `color-mix(in srgb, ${col} 18%, transparent)`;
-
-    const allCatsSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-    const topCatItems = expenses
-      .filter((e) => e.cat === topCatEntry[0])
+    const [topKey, topAmt] = topCatEntry;
+    const pct = ((topAmt / grandTotal) * 100).toFixed(1);
+    const info = CAT[ck(topKey)];
+    const topItems = expenses
+      .filter((e) => e.cat === topKey)
       .sort((a, b) => b.amount - a.amount)
       .slice(0, 5);
 
     cards.push({
       id: "topcat",
-      icon: `<i class="${catInfo.icon}" style="color:${col};"></i>`,
-      iconBg,
-      title: "Top Spending Category",
-      text: `Most of your money went into <b>${catInfo.label}</b> - about <b>${pct}%</b> of total spend.`,
-      tip: `Check your ${catInfo.label} expenses - can you cut back?`,
+      accent: catVar(topKey),
+      icon: info.icon,
+      title: "Top spending category",
+      metric: `${pct}<span class="ins-unit">%</span>`,
+      sub: `of all spending went to <b>${info.label}</b>`,
+      text: `Most of your money went into <b>${info.label}</b> - about <b>${pct}%</b> of total spend.`,
+      viz: `<div class="ins-seg ins-seg-lg" role="img" aria-label="Spending by category">${allCats
+        .map(([c, a]) => `<span class="${c === topKey ? "is-top" : ""}" style="flex:${a};background:${catVar(c)}" title="${CAT[ck(c)].label}"></span>`)
+        .join("")}</div>`,
+      tip: `Check your ${info.label} expenses - can you cut back?`,
       detail: () => {
-        const catRows = allCatsSorted
-          .map(([cat, amt]) => {
-            const info = CAT[cat] || CAT.other;
-            const p =
-              grandTotal > 0 ? ((amt / grandTotal) * 100).toFixed(1) : 0;
-            const isTop = cat === topCatEntry[0];
-            const barCol =
-              (isDark() ? CAT_COLORS_DARK : CAT_COLORS)[cat] || "#616161";
-            return `<div class="ins-detail-row${isTop ? " ins-detail-row-highlight" : ""}">
-            <span class="ins-detail-label"><i class="${info.icon}"></i> ${info.label}</span>
-            <div class="ins-detail-bar-wrap"><div class="ins-detail-bar" style="width:${p}%;background:${barCol}"></div></div>
-            <span class="ins-detail-val">₹${fmt(amt)} <span class="ins-detail-pct">${p}%</span></span>
-          </div>`;
-          })
-          .join("");
-        const recentRows = topCatItems
-          .map(
-            (e) =>
-              `<div class="ins-detail-stat-row"><span>${escapeHtml(e.desc)} <small>${formatDate(e.date)}</small></span><span><b>₹${fmt(e.amount)}</b></span></div>`,
+        const catRows = allCats
+          .map(([c, a]) =>
+            barRow({
+              label: `<i class="${CAT[ck(c)].icon}" style="color:${catVar(c)}"></i> ${CAT[ck(c)].label}`,
+              pct: grandTotal > 0 ? ((a / grandTotal) * 100).toFixed(1) : 0,
+              color: catVar(c),
+              val: money(a),
+              extra: `${grandTotal > 0 ? ((a / grandTotal) * 100).toFixed(1) : 0}%`,
+              hl: c === topKey,
+            }),
           )
           .join("");
-        return `
-          <div class="ins-detail-section-title">All categories breakdown</div>
-          <div class="ins-detail-rows">${catRows}</div>
-          <div class="ins-detail-section-title" style="margin-top:12px;">Top ${catInfo.label} expenses</div>
-          <div class="ins-detail-rows">${recentRows || '<p class="ins-detail-empty">None yet</p>'}</div>`;
+        const topRows = topItems
+          .map((e) => kvRow(`${escapeHtml(e.desc)} <small>${formatDate(e.date)}</small>`, `<b>${money(e.amount)}</b>`))
+          .join("");
+        return (
+          section("All categories", rows(catRows, "No category data")) +
+          section(`Top ${info.label} expenses`, rows(topRows, "None yet"))
+        );
       },
     });
   }
 
-  // ── Card 3: Weekly Trend ────────────────────────────
-  const sevenAgo = new Date(now);
-  sevenAgo.setDate(now.getDate() - 7);
-  const fourteenAgo = new Date(now);
-  fourteenAgo.setDate(now.getDate() - 14);
-  const thisWeekItems = expenses.filter(
-    (e) => new Date(e.date + "T00:00:00") >= sevenAgo,
-  );
-  const lastWeekItems = expenses.filter((e) => {
-    const d = new Date(e.date + "T00:00:00");
-    return d >= fourteenAgo && d < sevenAgo;
-  });
-  const thisWeek = thisWeekItems.reduce((s, e) => s + e.amount, 0);
-  const lastWeek = lastWeekItems.reduce((s, e) => s + e.amount, 0);
-  const weekDiff = thisWeek - lastWeek;
-
+  // ── Card: Weekly trend ──────────────────────────────
   if (thisWeek || lastWeek) {
     const increased = weekDiff > 0;
-    const weekPct =
-      lastWeek > 0 ? Math.abs((weekDiff / lastWeek) * 100).toFixed(0) : null;
+    const same = weekDiff === 0;
     const dayMap = {};
     thisWeekItems.forEach((e) => {
       dayMap[e.date] = (dayMap[e.date] || 0) + e.amount;
     });
     const maxDay = Math.max(...Object.values(dayMap), 1);
+    const maxWeek = Math.max(thisWeek, lastWeek, 1);
 
     cards.push({
       id: "weekly",
-      icon: increased
-        ? `<i class="fa-solid fa-arrow-trend-up"   style="color:var(--danger);"></i>`
-        : `<i class="fa-solid fa-arrow-trend-down" style="color:var(--success);"></i>`,
-      iconBg: increased
-        ? isDark()
-          ? "var(--danger-soft)" : "var(--danger-soft)"
-        : isDark()
-          ? "var(--success-soft)" : "var(--success-soft)",
-      title: increased
-        ? "Spending Increased"
-        : weekDiff < 0
-          ? "Spending Decreased"
-          : "Spending Consistent",
-      text:
-        weekDiff === 0
-          ? `Your spending stayed about the same this week at <b>₹${fmt(thisWeek)}</b>.`
-          : increased
-            ? `You spent <b>₹${fmt(thisWeek)}</b> this week, up from <b>₹${fmt(lastWeek)}</b> last week${weekPct ? ` <b>(+${weekPct}%)</b>` : ""}.`
-            : `You reduced spending to <b>₹${fmt(thisWeek)}</b> from <b>₹${fmt(lastWeek)}</b> last week${weekPct ? ` <b>(−${weekPct}%)</b>` : ""}.`,
-      tip: increased
-        ? "Spending is up - try to cut back this week."
-        : "Great work - spending is down!",
+      accent: same ? "var(--primary)" : increased ? "var(--danger)" : "var(--success)",
+      icon: same ? "ph-bold ph-arrows-left-right" : increased ? "ph-bold ph-trend-up" : "ph-bold ph-trend-down",
+      title: same ? "Spending consistent" : increased ? "Spending increased" : "Spending decreased",
+      metric:
+        weekPct === null
+          ? big(thisWeek)
+          : `<span class="ins-metric-dir">${same ? "" : increased ? "+" : "−"}</span>${weekPct}<span class="ins-unit">%</span>`,
+      metricTone: weekPct === null || same ? "" : increased ? "is-up" : "is-down",
+      sub: weekPct === null ? "spent in the last 7 days" : "vs the previous 7 days",
+      text: same
+        ? `Your spending stayed about the same this week at <b>${money(thisWeek)}</b>.`
+        : increased
+          ? `You spent <b>${money(thisWeek)}</b> this week, up from <b>${money(lastWeek)}</b> last week${weekPct ? ` <b>(+${weekPct}%)</b>` : ""}.`
+          : `You reduced spending to <b>${money(thisWeek)}</b> from <b>${money(lastWeek)}</b> last week${weekPct ? ` <b>(−${weekPct}%)</b>` : ""}.`,
+      viz: `<div class="ins-vs">
+          <div class="ins-vs-row"><span class="ins-vs-lbl">This week</span><div class="ins-vs-track"><div class="ins-vs-fill now" style="width:${(thisWeek / maxWeek) * 100}%"></div></div><span class="ins-vs-val">${fmtCompact(thisWeek)}</span></div>
+          <div class="ins-vs-row"><span class="ins-vs-lbl">Last week</span><div class="ins-vs-track"><div class="ins-vs-fill prev" style="width:${(lastWeek / maxWeek) * 100}%"></div></div><span class="ins-vs-val">${fmtCompact(lastWeek)}</span></div>
+        </div>`,
+      tip: increased ? "Spending is up - try to cut back this week." : "Great work - spending is down!",
       detail: () => {
-        const thisAvg =
-          thisWeekItems.length > 0
-            ? thisWeek /
-              Math.max(new Set(thisWeekItems.map((e) => e.date)).size, 1)
-            : 0;
+        const thisAvg = thisWeekItems.length ? thisWeek / Math.max(new Set(thisWeekItems.map((e) => e.date)).size, 1) : 0;
         const dayRows = Object.entries(dayMap)
           .sort()
-          .map(([date, amt]) => {
-            const d = new Date(date + "T00:00:00");
-            const dayLbl = d.toLocaleDateString("en-US", {
-              weekday: "short",
-              day: "numeric",
-            });
-            const pct = ((amt / maxDay) * 100).toFixed(0);
-            return `<div class="ins-detail-row">
-            <span class="ins-detail-label" style="min-width:80px;">${dayLbl}</span>
-            <div class="ins-detail-bar-wrap"><div class="ins-detail-bar" style="width:${pct}%"></div></div>
-            <span class="ins-detail-val">₹${fmt(amt)}</span>
-          </div>`;
-          })
+          .map(([date, amt]) =>
+            barRow({
+              label: dateOf(date).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" }),
+              pct: ((amt / maxDay) * 100).toFixed(0),
+              val: money(amt),
+              minw: 80,
+            }),
+          )
           .join("");
-        return `
-          <div class="ins-detail-stats">
-            <div class="ins-detail-stat-pill"><span class="idsp-label">This week</span><span class="idsp-val">₹${fmt(thisWeek)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Last week</span><span class="idsp-val">₹${fmt(lastWeek)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Change</span><span class="idsp-val" style="color:${weekDiff > 0 ? "var(--danger)" : "var(--success)"}">${weekDiff > 0 ? "+" : ""}${weekPct !== null ? weekPct + "%" : "-"}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Daily avg</span><span class="idsp-val">₹${fmt(thisAvg)}</span></div>
-          </div>
-          <div class="ins-detail-section-title">This week - day by day</div>
-          <div class="ins-detail-rows">${dayRows || '<p class="ins-detail-empty">No spending this week</p>'}</div>`;
+        return (
+          pills([
+            pill("This week", money(thisWeek)),
+            pill("Last week", money(lastWeek)),
+            pill("Change", weekPct === null ? "-" : `${weekDiff > 0 ? "+" : weekDiff < 0 ? "−" : ""}${weekPct}%`, same ? "" : weekDiff > 0 ? "var(--danger)" : "var(--success)"),
+            pill("Daily avg", money(thisAvg)),
+          ]) + section("This week, day by day", rows(dayRows, "No spending this week"))
+        );
       },
     });
   }
 
-  // ── Card 4: Largest Expense ─────────────────────────
-  if (expenses.length) {
+  // ── Card: Largest expense ───────────────────────────
+  {
     const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
     const max = sorted[0];
     const top5 = sorted.slice(0, 5);
+    const totalPct = grandTotal > 0 ? ((max.amount / grandTotal) * 100).toFixed(1) : 0;
+    const info = CAT[ck(max.cat)];
 
     cards.push({
       id: "largest",
-      icon: `<i class="fa-solid fa-sack-dollar" style="color:var(--gold);"></i>`,
-      iconBg: "var(--gold-soft)",
-      title: "Largest Expense",
-      text: `Your biggest expense was <b>₹${fmt(max.amount)}</b> on <b>${escapeHtml(max.desc)}</b> on <b>${formatDate(max.date)}</b>.`,
+      accent: "var(--gold)",
+      icon: "ph-duotone ph-coins",
+      title: "Largest expense",
+      metric: big(max.amount),
+      sub: `${escapeHtml(max.desc)} · ${formatDate(max.date)}`,
+      text: `Your biggest expense was <b>${money(max.amount)}</b> on <b>${escapeHtml(max.desc)}</b> on <b>${formatDate(max.date)}</b>.`,
+      viz: `<div class="ins-chips">
+          <span class="ins-chip" style="--c:${catVar(max.cat)}"><span class="ins-dot"></span>${info.label}</span>
+          <span class="ins-chip plain">${totalPct}% of all spending</span>
+        </div>`,
       tip: "Plan ahead for big-ticket expenses.",
       detail: () => {
         const maxAmt = top5[0].amount;
-        const totalPct =
-          grandTotal > 0 ? ((max.amount / grandTotal) * 100).toFixed(1) : 0;
-        const rows = top5
-          .map((e, i) => {
-            const info = CAT[e.cat] || CAT.other;
-            const pct = ((e.amount / maxAmt) * 100).toFixed(0);
-            return `<div class="ins-detail-row${i === 0 ? " ins-detail-row-highlight" : ""}">
-            <span class="ins-detail-label"><i class="${info.icon}"></i> ${escapeHtml(e.desc)}</span>
-            <div class="ins-detail-bar-wrap"><div class="ins-detail-bar" style="width:${pct}%"></div></div>
-            <span class="ins-detail-val">₹${fmt(e.amount)}</span>
-          </div>`;
-          })
+        const r = top5
+          .map((e, i) =>
+            barRow({
+              label: `<i class="${CAT[ck(e.cat)].icon}" style="color:${catVar(e.cat)}"></i> ${escapeHtml(e.desc)}`,
+              pct: ((e.amount / maxAmt) * 100).toFixed(0),
+              color: catVar(e.cat),
+              val: money(e.amount),
+              hl: i === 0,
+            }),
+          )
           .join("");
-        return `
-          <div class="ins-detail-stats">
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Amount</span><span class="idsp-val">₹${fmt(max.amount)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Date</span><span class="idsp-val">${formatDate(max.date)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Category</span><span class="idsp-val">${(CAT[max.cat] || CAT.other).label}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">% of total</span><span class="idsp-val">${totalPct}%</span></div>
-          </div>
-          <div class="ins-detail-section-title">Top 5 biggest expenses</div>
-          <div class="ins-detail-rows">${rows}</div>`;
+        return (
+          pills([pill("Amount", money(max.amount)), pill("Date", formatDate(max.date)), pill("Category", info.label), pill("% of total", `${totalPct}%`)]) +
+          section("Top 5 biggest expenses", rows(r, "None yet"))
+        );
       },
     });
   }
 
-  // ── Card 5: 30-Day Daily Average ────────────────────
+  // ── Card: 30-day daily average ──────────────────────
   const thirtyAgo = new Date(now);
   thirtyAgo.setDate(now.getDate() - 30);
-  const last30 = expenses.filter(
-    (e) => new Date(e.date + "T00:00:00") >= thirtyAgo,
-  );
+  const last30 = expenses.filter((e) => dateOf(e.date) >= thirtyAgo);
 
   if (last30.length) {
-    const l30total = last30.reduce((s, e) => s + e.amount, 0);
+    const l30total = sum(last30);
     const l30days = new Set(last30.map((e) => e.date)).size;
     const l30avg = l30total / (l30days || 1);
-    const weekBuckets = { "Week 1": 0, "Week 2": 0, "Week 3": 0, "Week 4": 0 };
+    const wk = [0, 0, 0, 0]; // oldest → newest
     last30.forEach((e) => {
-      const daysAgo = Math.floor(
-        (now - new Date(e.date + "T00:00:00")) / 86400000,
-      );
-      if (daysAgo < 7) weekBuckets["Week 4"] += e.amount;
-      else if (daysAgo < 14) weekBuckets["Week 3"] += e.amount;
-      else if (daysAgo < 21) weekBuckets["Week 2"] += e.amount;
-      else weekBuckets["Week 1"] += e.amount;
+      const daysAgo = Math.floor((now - dateOf(e.date)) / 86400000);
+      if (daysAgo < 7) wk[3] += e.amount;
+      else if (daysAgo < 14) wk[2] += e.amount;
+      else if (daysAgo < 21) wk[1] += e.amount;
+      else wk[0] += e.amount;
     });
-    const maxWk = Math.max(...Object.values(weekBuckets), 1);
+    const maxWk = Math.max(...wk, 1);
 
     cards.push({
       id: "avg",
-      icon: `<i class="fa-solid fa-chart-column" style="color:var(--primary);"></i>`,
-      iconBg: "var(--primary-soft)",
-      title: "30-Day Daily Average",
-      text: `On average, you spent <b>₹${fmt(l30avg)}</b> per day over the last 30 days.`,
-      tip:
-        l30avg > 500
-          ? "Daily spending is high - track small costs too."
-          : "Daily spending looks under control.",
+      accent: "var(--primary)",
+      icon: "ph-duotone ph-chart-bar",
+      title: "30-day daily average",
+      metric: `${big(l30avg)}<span class="ins-unit">/day</span>`,
+      sub: `across ${plural(l30days, "active day")}`,
+      text: `On average, you spent <b>${money(l30avg)}</b> per day over the last 30 days.`,
+      viz: `<div class="ins-cols" role="img" aria-label="Weekly totals, oldest to newest">${wk
+        .map(
+          (a, i) => `<div class="ins-col${i === 3 ? " is-now" : ""}">
+            <span class="ins-col-track"><span class="ins-col-fill" style="height:${a > 0 ? Math.max((a / maxWk) * 100, 6) : 0}%"></span></span>
+            <span class="ins-col-lbl">W${i + 1}</span>
+          </div>`,
+        )
+        .join("")}</div>`,
+      tip: l30avg > 500 ? "Daily spending is high - track small costs too." : "Daily spending looks under control.",
       detail: () => {
-        const projMonth = l30avg * 30;
-        const wkRows = Object.entries(weekBuckets)
-          .map(([label, amt]) => {
-            const pct = ((amt / maxWk) * 100).toFixed(0);
-            const weekAvg = amt / 7;
-            return `<div class="ins-detail-row">
-            <span class="ins-detail-label">${label}</span>
-            <div class="ins-detail-bar-wrap"><div class="ins-detail-bar" style="width:${pct}%"></div></div>
-            <span class="ins-detail-val">₹${fmt(amt)} <span class="ins-detail-pct">avg ₹${fmt(weekAvg)}/d</span></span>
-          </div>`;
-          })
+        const wkRows = wk
+          .map((a, i) =>
+            barRow({
+              label: `Week ${i + 1}`,
+              pct: ((a / maxWk) * 100).toFixed(0),
+              val: money(a),
+              extra: `avg ${money(a / 7)}/d`,
+              hl: i === 3,
+            }),
+          )
           .join("");
-        return `
-          <div class="ins-detail-stats">
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Daily avg</span><span class="idsp-val">₹${fmt(l30avg)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">30-day total</span><span class="idsp-val">₹${fmt(l30total)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Active days</span><span class="idsp-val">${l30days}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Projected/mo</span><span class="idsp-val">₹${fmt(projMonth)}</span></div>
-          </div>
-          <div class="ins-detail-section-title">Weekly spending (last 30 days)</div>
-          <div class="ins-detail-rows">${wkRows}</div>`;
+        return (
+          pills([pill("Daily avg", money(l30avg)), pill("30-day total", money(l30total)), pill("Active days", l30days), pill("Projected / mo", money(l30avg * 30))]) +
+          section("Weekly spending (last 30 days)", rows(wkRows, "No data"))
+        );
       },
     });
   }
 
-  // ── Card 6: Recurring Expenses ──────────────────────
+  // ── Card: Recurring expense ─────────────────────────
   const descCount = {};
   expenses.forEach((e) => {
     const k = e.desc.toLowerCase().trim();
     descCount[k] = (descCount[k] || 0) + 1;
   });
-  const recurring = Object.entries(descCount)
+  const recList = Object.entries(descCount)
     .filter(([, c]) => c >= 3)
-    .sort((a, b) => b[1] - a[1])[0];
+    .sort((a, b) => b[1] - a[1]);
+  const recurring = recList[0];
 
   if (recurring) {
     const recItems = expenses
       .filter((e) => e.desc.toLowerCase().trim() === recurring[0])
       .sort((a, b) => new Date(b.date) - new Date(a.date));
-    const recAmt = recItems.reduce((s, e) => s + e.amount, 0);
+    const recAmt = sum(recItems);
     const recAvg = recAmt / recItems.length;
-    const allRecurring = Object.entries(descCount)
-      .filter(([, c]) => c >= 3)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
 
     cards.push({
       id: "recurring",
-      icon: `<i class="fa-solid fa-rotate" style="color:var(--c-shopping);"></i>`,
-      iconBg: "color-mix(in srgb, var(--c-shopping) 16%, transparent)",
-      title: "Recurring Expense",
-      text: `You spent on <b>"${escapeHtml(recurring[0])}"</b> ${recurring[1]} times, totaling <b>₹${fmt(recAmt)}</b>.`,
+      accent: "var(--c-shopping)",
+      icon: "ph-duotone ph-arrows-clockwise",
+      title: "Recurring expense",
+      metric: `<span class="ins-metric-dir">×</span>${recurring[1]}`,
+      sub: `"${escapeHtml(recurring[0])}"`,
+      text: `You spent on <b>"${escapeHtml(recurring[0])}"</b> ${recurring[1]} times, totaling <b>${money(recAmt)}</b>.`,
+      viz: `<div class="ins-chips">
+          <span class="ins-chip plain">${money(recAmt)} total</span>
+          <span class="ins-chip plain">${money(recAvg)} each</span>
+        </div>`,
       tip: "Review this recurring expense - is it still necessary?",
       detail: () => {
-        const recentRows = recItems
+        const recent = recItems.slice(0, 5).map((e) => kvRow(formatDate(e.date), `<b>${money(e.amount)}</b>`)).join("");
+        const all = recList
           .slice(0, 5)
-          .map(
-            (e) =>
-              `<div class="ins-detail-stat-row"><span>${formatDate(e.date)}</span><span><b>₹${fmt(e.amount)}</b></span></div>`,
-          )
-          .join("");
-        const allRecRows = allRecurring
           .map(([desc, count]) => {
-            const total = expenses
-              .filter((e) => e.desc.toLowerCase().trim() === desc)
-              .reduce((s, e) => s + e.amount, 0);
-            return `<div class="ins-detail-stat-row"><span><b>${escapeHtml(desc)}</b> <small>×${count}</small></span><span>₹${fmt(total)}</span></div>`;
+            const total = sum(expenses.filter((e) => e.desc.toLowerCase().trim() === desc));
+            return kvRow(`<b>${escapeHtml(desc)}</b> <small>×${count}</small>`, money(total));
           })
           .join("");
-        return `
-          <div class="ins-detail-stats">
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Occurrences</span><span class="idsp-val">${recItems.length}×</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Total spent</span><span class="idsp-val">₹${fmt(recAmt)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Avg per time</span><span class="idsp-val">₹${fmt(recAvg)}</span></div>
-            <div class="ins-detail-stat-pill"><span class="idsp-label">Yearly est.</span><span class="idsp-val">₹${fmt(recAvg * 12)}</span></div>
-          </div>
-          <div class="ins-detail-section-title">Recent - "${escapeHtml(recurring[0])}"</div>
-          <div class="ins-detail-rows">${recentRows}</div>
-          <div class="ins-detail-section-title" style="margin-top:12px;">All recurring expenses</div>
-          <div class="ins-detail-rows">${allRecRows}</div>`;
+        return (
+          pills([pill("Occurrences", `${recItems.length}×`), pill("Total spent", money(recAmt)), pill("Avg per time", money(recAvg)), pill("Yearly est.", money(recAvg * 12))]) +
+          section(`Recent - "${escapeHtml(recurring[0])}"`, rows(recent, "None yet")) +
+          section("All recurring expenses", rows(all, "None yet"))
+        );
       },
     });
   }
 
-  // ── Render all cards ────────────────────────────────
-  container.innerHTML = cards
+  // ── Render ──────────────────────────────────────────
+  const n = cards.length;
+  const spans = { 1: [12], 2: [6, 6], 3: [7, 5, 12], 4: [7, 5, 6, 6], 5: [7, 5, 4, 4, 4] }[n] || [];
+
+  const cardsHtml = cards
     .map(
       (c, i) => `
-    <div class="insight-card ins-expandable" data-ins-id="${c.id}"
-         style="animation-delay:${i * 0.06}s"
+    <article class="ins-card ins-expandable s${spans[i] || 6}" data-ins-id="${c.id}"
+         style="--accent:${c.accent};animation-delay:${0.08 + i * 0.06}s"
          role="button" tabindex="0" aria-expanded="false">
-      <div class="ins-card-main">
-        <div class="ins-icon" style="background:${c.iconBg};">${c.icon}</div>
-        <div class="ins-body">
-          <div class="ins-title-row">
-            <div class="ins-title">${c.title}</div>
-            <i class="fa-solid fa-chevron-down ins-chevron"></i>
-          </div>
-          <div class="ins-text">${c.text}</div>
-          <div class="ins-tip">${c.tip}</div>
-        </div>
-      </div>
+      <header class="ins-card-head">
+        <span class="ins-icon"><i class="${c.icon}"></i></span>
+        <h3 class="ins-title">${c.title}</h3>
+        <span class="ins-more"><span class="ins-more-lbl">Details</span><i class="ph-bold ph-caret-down ins-chevron"></i></span>
+      </header>
+      <div class="ins-metric ${c.metricTone || ""}">${c.metric}</div>
+      <div class="ins-sub">${c.sub}</div>
+      <p class="ins-text">${c.text}</p>
+      ${c.viz || ""}
+      <div class="ins-tip"><i class="ph-duotone ph-lightbulb"></i><span>${c.tip}</span></div>
       <div class="ins-detail-panel">
         <div class="ins-detail-inner">${c.detail()}</div>
       </div>
-    </div>`,
+    </article>`,
     )
     .join("");
 
-  // Expand / collapse handlers
+  container.innerHTML = `${heroHtml}<div class="ins-grid">${cardsHtml}</div>`;
+
+  // 14-day strip readout (hover, focus and tap)
+  const read = container.querySelector("#ins-read");
+  const spark = container.querySelector(".ins-spark");
+  if (spark && read) {
+    const setRead = (btn) => {
+      spark.querySelectorAll(".ins-bar.is-active").forEach((b) => b.classList.remove("is-active"));
+      if (btn) {
+        btn.classList.add("is-active");
+        read.innerHTML = btn.dataset.read;
+      } else {
+        read.innerHTML = spark.dataset.default;
+      }
+    };
+    spark.querySelectorAll(".ins-bar").forEach((b) => {
+      b.addEventListener("pointerenter", () => setRead(b));
+      b.addEventListener("focus", () => setRead(b));
+      b.addEventListener("click", () => setRead(b));
+    });
+    spark.addEventListener("pointerleave", () => setRead(null));
+  }
+
+  // Expand / collapse cards (one open at a time)
   container.querySelectorAll(".ins-expandable").forEach((card) => {
     const toggle = (e) => {
       if (e.target.closest("a")) return;
       const isOpen = card.classList.contains("ins-open");
-      // Close all others first
-      container
-        .querySelectorAll(".ins-expandable.ins-open")
-        .forEach((other) => {
-          if (other !== card) {
-            other.classList.remove("ins-open");
-            other.setAttribute("aria-expanded", "false");
-          }
-        });
+      container.querySelectorAll(".ins-expandable.ins-open").forEach((other) => {
+        if (other !== card) {
+          other.classList.remove("ins-open");
+          other.setAttribute("aria-expanded", "false");
+        }
+      });
       card.classList.toggle("ins-open", !isOpen);
       card.setAttribute("aria-expanded", String(!isOpen));
-      if (!isOpen)
-        setTimeout(
-          () => card.scrollIntoView({ behavior: "smooth", block: "nearest" }),
-          80,
-        );
+      if (!isOpen) setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
     };
     card.addEventListener("click", toggle);
     card.addEventListener("keydown", (e) => {
