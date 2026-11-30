@@ -1,5 +1,5 @@
 /* =====================================================
-   FinTrack v18.3 - home.js
+   FinTrack v18.4 - home.js
    Dashboard-only widgets. Reads the shared `expenses`
    array from script.js and re-renders on every change.
    ===================================================== */

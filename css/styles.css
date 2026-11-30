@@ -1,5 +1,5 @@
 /* =====================================================
-   FinTrack v18.3 | Midnight Sapphire
+   FinTrack v18.4 | Midnight Sapphire
    Deep ink navy, sapphire primary, champagne highlight.
    Light theme "Ivory" echoes the AR.dev portfolio paper tone.
    ===================================================== */
@@ -3909,4 +3909,27 @@ textarea,
 select,
 [role="button"] {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Monthly summary bill ---------- */
+.summary-box {
+  width: min(440px, 100%);
+  padding: 16px 16px 18px;
+}
+.summary-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 190px);
+  margin: 0 auto 14px;
+  border-radius: 18px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

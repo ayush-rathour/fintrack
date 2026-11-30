@@ -1,5 +1,5 @@
 // =====================================================
-// FinTrack v18.3 - script.js (multi-page engine)
+// FinTrack v18.4 - script.js (multi-page engine)
 // =====================================================
 
 // =====================================================
@@ -829,10 +829,11 @@ function updateBudgetBar(monthTotal) {
 }
 
 // =====================================================
-// SHARE MONTHLY SUMMARY
+// SHARE MONTHLY SUMMARY (bill-style image)
 // =====================================================
 
-function shareMonthlySummary() {
+// Collects the same numbers the old text summary used.
+function getMonthlySummaryData() {
   const now = new Date();
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
@@ -841,33 +842,31 @@ function shareMonthlySummary() {
     const d = new Date(e.date + "T00:00:00");
     return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
   });
+  if (!monthExpenses.length) return null;
 
-  if (!monthExpenses.length) {
-    showToast("No expenses this month to share.", "warning");
-    return;
-  }
-
-  const monthTotal = monthExpenses.reduce((s, e) => s + e.amount, 0);
+  const total = monthExpenses.reduce((s, e) => s + e.amount, 0);
   const uniqueDays = new Set(monthExpenses.map((e) => e.date)).size;
-  const dailyAvg = uniqueDays > 0 ? monthTotal / uniqueDays : 0;
-  const txCount = monthExpenses.length;
+  const dailyAvg = uniqueDays > 0 ? total / uniqueDays : 0;
 
-  // Top 3 categories
   const catTotals = {};
   monthExpenses.forEach((e) => {
     catTotals[e.cat] = (catTotals[e.cat] || 0) + e.amount;
   });
   const topCats = Object.entries(catTotals)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 3);
+    .slice(0, 3)
+    .map(([cat, amt]) => ({
+      cat,
+      label: (CAT[cat] || CAT.other).label,
+      amount: amt,
+      pct: Math.round((amt / total) * 100),
+    }));
 
-  // Biggest expense
   const biggest = monthExpenses.reduce(
     (m, e) => (e.amount > m.amount ? e : m),
     monthExpenses[0],
   );
 
-  // vs last month
   const lastMonthDate = new Date(currentYear, currentMonth - 1, 1);
   const lastTotal = expenses
     .filter((e) => {
@@ -879,78 +878,482 @@ function shareMonthlySummary() {
     })
     .reduce((s, e) => s + e.amount, 0);
 
-  const vsLastLine =
-    lastTotal > 0
-      ? (() => {
-          const diff = monthTotal - lastTotal;
-          const pct = Math.abs((diff / lastTotal) * 100).toFixed(0);
-          return `Trend          ${diff > 0 ? "+" : "-"}${pct}% vs last month (${diff > 0 ? "+" : "-"}₹${fmt(Math.abs(diff))})`;
-        })()
+  let trend = null;
+  if (lastTotal > 0) {
+    const diff = total - lastTotal;
+    trend = {
+      up: diff > 0,
+      pct: Math.abs((diff / lastTotal) * 100).toFixed(0),
+      diff: Math.abs(diff),
+    };
+  }
+
+  const budgetVal = parseFloat(localStorage.getItem("ft_budget") || "0");
+  const budget =
+    budgetVal > 0
+      ? {
+          amount: budgetVal,
+          pct: Math.round((total / budgetVal) * 100),
+          left: Math.max(budgetVal - total, 0),
+        }
       : null;
 
-  const budget = parseFloat(localStorage.getItem("ft_budget") || "0");
-  const budgetLine =
-    budget > 0
-      ? `Budget         ₹${fmt(budget)}  |  ${Math.round((monthTotal / budget) * 100)}% used  |  ₹${fmt(Math.max(budget - monthTotal, 0))} left`
-      : null;
-
-  const medals = ["🥇", "🥈", "🥉"];
-  const catEmoji = {
-    food: "🍽",
-    travel: "🚗",
-    shopping: "🛍",
-    health: "💊",
-    entertainment: "🎮",
-    bills: "🧾",
-    education: "📚",
-    other: "📦",
+  return {
+    monthName: now.toLocaleString("en-US", { month: "long", year: "numeric" }),
+    total,
+    txCount: monthExpenses.length,
+    dailyAvg,
+    trend,
+    budget,
+    topCats,
+    biggest,
   };
-  const catLines = topCats
-    .map(([cat, amt], i) => {
-      const label = (CAT[cat] || CAT.other).label;
-      const pct = ((amt / monthTotal) * 100).toFixed(0);
-      return `${medals[i]} ${catEmoji[cat] || "•"} ${label.padEnd(14)} ₹${fmt(amt)} (${pct}%)`;
-    })
-    .join("\n");
+}
 
-  const monthName = now.toLocaleString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+// Plain-text version, kept only as a fallback if the image cannot be made.
+function buildSummaryText(s) {
   const div = "─".repeat(30);
-
-  const lines = [
-    `📊 FinTrack - ${monthName}`,
+  const sign = s.trend && s.trend.up ? "+" : "-";
+  return [
+    `FinTrack - ${s.monthName}`,
     div,
-    `💸 Total Spent    ₹${fmt(monthTotal)}`,
-    `📝 Transactions   ${txCount}`,
-    `📅 Daily Average  ₹${fmt(dailyAvg)}`,
-    vsLastLine ? `📈 ${vsLastLine}` : null,
-    budgetLine ? `💰 ${budgetLine}` : null,
+    `Total Spent    ₹${fmt(s.total)}`,
+    `Transactions   ${s.txCount}`,
+    `Daily Average  ₹${fmt(s.dailyAvg)}`,
+    s.trend
+      ? `Trend          ${sign}${s.trend.pct}% vs last month (${sign}₹${fmt(s.trend.diff)})`
+      : null,
+    s.budget
+      ? `Budget         ₹${fmt(s.budget.amount)}  |  ${s.budget.pct}% used  |  ₹${fmt(s.budget.left)} left`
+      : null,
     div,
-    `🏆 Top Categories`,
-    catLines,
+    `Top Categories`,
+    ...s.topCats.map(
+      (c) => `${c.label.padEnd(14)} ₹${fmt(c.amount)} (${c.pct}%)`,
+    ),
     div,
-    `⚡ Biggest Expense`,
-    `   ₹${fmt(biggest.amount)} - ${biggest.desc}`,
-    `   ${formatDate(biggest.date)}`,
+    `Biggest Expense`,
+    `₹${fmt(s.biggest.amount)} - ${s.biggest.desc}`,
+    formatDate(s.biggest.date),
     div,
     `Tracked with FinTrack`,
   ]
     .filter(Boolean)
     .join("\n");
+}
 
-  if (navigator.share) {
-    navigator
-      .share({ title: `FinTrack - ${monthName}`, text: lines })
-      .catch(() => {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard
-      .writeText(lines)
-      .then(() => showToast("Summary copied to clipboard!", "success"))
-      .catch(() => showToast("Could not copy.", "error"));
+function loadSummaryIcon() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = "assets/icons/icon.png";
+  });
+}
+
+// Deterministic, decorative barcode so the same month always looks the same.
+function summaryBarcode(seedText) {
+  let h = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    h ^= seedText.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const rnd = () => {
+    h ^= h << 13;
+    h >>>= 0;
+    h ^= h >>> 17;
+    h ^= h << 5;
+    h >>>= 0;
+    return h / 4294967296;
+  };
+  const bars = [];
+  for (let i = 0; i < 46; i++) bars.push(1 + Math.floor(rnd() * 4));
+  let digits = "";
+  for (let i = 0; i < 22; i++) digits += Math.floor(rnd() * 10);
+  return { bars, digits };
+}
+
+// Draws the bill. Called once with draw=false to measure, then draw=true.
+function layoutSummaryBill(ctx, s, icon, W, draw) {
+  const PAD = 20; // space around the ticket
+  const TW = W - PAD * 2; // ticket width
+  const X = PAD;
+  const IN = 30; // inner padding
+  const L = X + IN;
+  const R = X + TW - IN;
+  const CW = R - L;
+  const INK = "#14192b";
+  const MUTED = "#6a7288";
+  const LINE = "#d3d7e0";
+  const BG = "#e9eaee";
+  const display = '"Bricolage Grotesque", "Figtree", system-ui, sans-serif';
+  const body = '"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif';
+
+  const setFont = (weight, size, family = body) => {
+    ctx.font = `${weight} ${size}px ${family}`;
+  };
+  const spaced = (px) => {
+    if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px";
+  };
+  const fit = (text, maxW) => {
+    if (ctx.measureText(text).width <= maxW) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(t + "…").width > maxW)
+      t = t.slice(0, -1);
+    return t.trimEnd() + "…";
+  };
+  const text = (str, x, y, color, align = "left") => {
+    if (!draw) return;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(str, x, y);
+  };
+  const label = (str, x, y, align = "left") => {
+    setFont(600, 11.5);
+    spaced(0.8);
+    text(str.toUpperCase(), x, y, MUTED, align);
+    spaced(0);
+  };
+  const dashed = (y, x1, x2, color = LINE) => {
+    if (!draw) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([9, 8]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+    ctx.restore();
+  };
+  const roundRect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  ctx.textBaseline = "alphabetic";
+  const notches = []; // circles cut out of the ticket edge
+  let y = PAD + 36;
+
+  // ---- Header
+  const ICON = 60;
+  if (draw && icon) {
+    ctx.save();
+    roundRect(W / 2 - ICON / 2, y, ICON, ICON, 15);
+    ctx.clip();
+    ctx.drawImage(icon, W / 2 - ICON / 2, y, ICON, ICON);
+    ctx.restore();
+  }
+  y += ICON + 34;
+  setFont(700, 27, display);
+  text(s.monthName, W / 2, y, INK, "center");
+  y += 28;
+  setFont(400, 15);
+  text("Your monthly spending summary", W / 2, y, MUTED, "center");
+  y += 36;
+
+  // ---- Tear line with side notches
+  const tearY = y;
+  notches.push({ x: X, y: tearY, r: 15 }, { x: X + TW, y: tearY, r: 15 });
+  dashed(tearY, X + 36, X + TW - 36);
+  y += 42;
+
+  // ---- Key figures
+  const statRow = (lLabel, lValue, rLabel, rValue, rColor, rSub) => {
+    label(lLabel, L, y);
+    if (rLabel) label(rLabel, R, y, "right");
+    y += 26;
+    setFont(700, 21, display);
+    text(lValue, L, y, INK);
+    if (rValue) {
+      setFont(700, 21, display);
+      text(rValue, R, y, rColor || INK, "right");
+    }
+    if (rSub) {
+      y += 19;
+      setFont(500, 12.5);
+      text(rSub, R, y, MUTED, "right");
+    }
+    y += 34;
+  };
+
+  statRow("Total spent", "₹" + fmt(s.total), "Transactions", String(s.txCount));
+  if (s.trend) {
+    statRow(
+      "Daily average",
+      "₹" + fmt(s.dailyAvg),
+      "Trend",
+      `${s.trend.up ? "+" : "-"}${s.trend.pct}%`,
+      s.trend.up ? "#d03253" : "#0f8a5a",
+      `${s.trend.up ? "+" : "-"}₹${fmt(s.trend.diff)} vs last month`,
+    );
   } else {
-    showToast("Sharing not supported.", "error");
+    statRow("Daily average", "₹" + fmt(s.dailyAvg));
+  }
+
+  // ---- Budget pill
+  if (s.budget) {
+    const bh = 94;
+    if (draw) {
+      ctx.fillStyle = "#edf1fd";
+      roundRect(L, y, CW, bh, 16);
+      ctx.fill();
+      // twin discs, echoing the card badge in the reference
+      ctx.fillStyle = "#2f6bf0";
+      ctx.beginPath();
+      ctx.arc(L + 28, y + 30, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(232,176,60,0.92)";
+      ctx.beginPath();
+      ctx.arc(L + 40, y + 30, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    setFont(600, 16);
+    text(`Budget ₹${fmt(s.budget.amount)}`, L + 64, y + 28, INK);
+    setFont(500, 13.5);
+    const over = s.budget.pct > 100;
+    text(
+      `${s.budget.pct}% used  |  ₹${fmt(s.budget.left)} left`,
+      L + 64,
+      y + 47,
+      over ? "#d03253" : MUTED,
+    );
+    if (draw) {
+      const bx = L + 20;
+      const bw = CW - 40;
+      const by = y + 68;
+      ctx.fillStyle = "rgba(47,107,240,0.16)";
+      roundRect(bx, by, bw, 8, 4);
+      ctx.fill();
+      const fill = Math.min(s.budget.pct, 100) / 100;
+      ctx.fillStyle =
+        s.budget.pct > 100
+          ? "#d03253"
+          : s.budget.pct >= 80
+            ? "#e0a030"
+            : "#2f6bf0";
+      if (fill > 0) {
+        roundRect(bx, by, Math.max(bw * fill, 8), 8, 4);
+        ctx.fill();
+      }
+    }
+    y += bh + 30;
+  }
+
+  dashed(y, L, R);
+  y += 34;
+
+  // ---- Top categories
+  label("Top categories", L, y);
+  y += 4;
+  s.topCats.forEach((c) => {
+    y += 32;
+    if (draw) {
+      ctx.fillStyle = CAT_COLORS[c.cat] || CAT_COLORS.other;
+      ctx.beginPath();
+      ctx.arc(L + 5, y - 5, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    setFont(600, 15.5);
+    text(fit(c.label, CW * 0.5), L + 20, y, INK);
+    setFont(700, 15.5);
+    const amt = "₹" + fmt(c.amount);
+    text(amt, R, y, INK, "right");
+    const amtW = ctx.measureText(amt).width;
+    setFont(500, 13);
+    text(`${c.pct}%`, R - amtW - 10, y, MUTED, "right");
+  });
+  y += 46;
+
+  // ---- Biggest expense
+  label("Biggest expense", L, y);
+  y += 28;
+  setFont(700, 17.5, display);
+  const bigAmt = "₹" + fmt(s.biggest.amount);
+  const bigW = ctx.measureText(bigAmt).width;
+  text(bigAmt, R, y, INK, "right");
+  setFont(600, 15.5);
+  text(fit(s.biggest.desc || "Expense", CW - bigW - 16), L, y, INK);
+  y += 22;
+  setFont(500, 13.5);
+  text(formatDate(s.biggest.date), L, y, MUTED);
+  y += 36;
+
+  dashed(y, X + 8, X + TW - 8);
+  y += 32;
+
+  // ---- Barcode
+  const code = summaryBarcode(`${s.monthName}|${s.total}|${s.txCount}`);
+  const unit = 2.4;
+  const gap = 1.6;
+  let totalW = 0;
+  code.bars.forEach((b) => (totalW += b * unit + gap));
+  let bx = W / 2 - totalW / 2;
+  const barH = 56;
+  if (draw) {
+    ctx.fillStyle = "#0b0b0d";
+    code.bars.forEach((b, i) => {
+      const w = b * unit;
+      if (i % 2 === 0) ctx.fillRect(bx, y, w, barH);
+      bx += w + gap;
+    });
+  }
+  y += barH + 15;
+  setFont(500, 10.5);
+  spaced(1.2);
+  text(code.digits, W / 2, y, INK, "center");
+  spaced(0);
+  y += 26;
+  setFont(500, 12.5);
+  text("Tracked with FinTrack", W / 2, y, MUTED, "center");
+  y += 30;
+
+  const ticketBottom = y + 16;
+  // ---- Scalloped bottom edge
+  const scallopR = 14;
+  const count = Math.floor(TW / (scallopR * 3.1));
+  const step = TW / count;
+  for (let i = 0; i < count; i++) {
+    notches.push({ x: X + step * (i + 0.5), y: ticketBottom, r: scallopR });
+  }
+
+  const H = ticketBottom + PAD;
+  if (draw) {
+    // Ticket body goes underneath the text already drawn: white fill first,
+    // then its soft shadow beneath that
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = "#ffffff";
+    roundRect(X, PAD, TW, ticketBottom - PAD, 20);
+    ctx.fill();
+    ctx.shadowColor = "rgba(20,25,43,0.16)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
+    roundRect(X, PAD, TW, ticketBottom - PAD, 20);
+    ctx.fill();
+    ctx.restore();
+    // Cut-outs show the backdrop colour
+    ctx.save();
+    ctx.fillStyle = BG;
+    notches.forEach((n) => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+  return { H, BG };
+}
+
+async function renderSummaryImage(s) {
+  try {
+    await Promise.all([
+      document.fonts.load('700 24px "Bricolage Grotesque"'),
+      document.fonts.load('500 14px "Figtree"'),
+      document.fonts.load('700 14px "Figtree"'),
+    ]);
+  } catch (_) {
+    /* fall back to system fonts */
+  }
+  const icon = await loadSummaryIcon();
+  const W = 440;
+  const scale = 3;
+
+  const probe = document.createElement("canvas").getContext("2d");
+  const { H, BG } = layoutSummaryBill(probe, s, icon, W, false);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W * scale;
+  canvas.height = Math.ceil(H * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  layoutSummaryBill(ctx, s, icon, W, true);
+  // Backdrop goes underneath everything already drawn
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("toBlob failed"))),
+      "image/png",
+    ),
+  );
+}
+
+let summaryBlob = null;
+let summaryUrl = null;
+let summaryName = "FinTrack-summary.png";
+
+function closeSummaryModal() {
+  $id("summary-modal").style.display = "none";
+  if (summaryUrl) URL.revokeObjectURL(summaryUrl);
+  summaryUrl = null;
+  summaryBlob = null;
+}
+
+async function shareMonthlySummary() {
+  const s = getMonthlySummaryData();
+  if (!s) {
+    showToast("No expenses this month to share.", "warning");
+    return;
+  }
+
+  try {
+    summaryBlob = await renderSummaryImage(s);
+  } catch (err) {
+    // Fall back to the old text summary so sharing never fails outright
+    const txt = buildSummaryText(s);
+    if (navigator.share) {
+      navigator
+        .share({ title: `FinTrack - ${s.monthName}`, text: txt })
+        .catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard
+        .writeText(txt)
+        .then(() => showToast("Summary copied to clipboard!", "success"))
+        .catch(() => showToast("Could not copy.", "error"));
+    } else {
+      showToast("Could not create the summary image.", "error");
+    }
+    return;
+  }
+
+  summaryName = `FinTrack-${s.monthName.replace(/\s+/g, "-")}.png`;
+  if (summaryUrl) URL.revokeObjectURL(summaryUrl);
+  summaryUrl = URL.createObjectURL(summaryBlob);
+  $id("summary-img").src = summaryUrl;
+
+  const file = new File([summaryBlob], summaryName, { type: "image/png" });
+  const canShareFile =
+    !!navigator.canShare && navigator.canShare({ files: [file] });
+  $id("summary-share").style.display = canShareFile ? "" : "none";
+  $id("summary-modal").style.display = "flex";
+}
+
+function downloadSummaryImage() {
+  if (!summaryBlob) return;
+  const a = document.createElement("a");
+  a.href = summaryUrl;
+  a.download = summaryName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast("Summary image saved!", "success");
+}
+
+async function shareSummaryImage() {
+  if (!summaryBlob) return;
+  const file = new File([summaryBlob], summaryName, { type: "image/png" });
+  try {
+    await navigator.share({ files: [file], title: "FinTrack monthly summary" });
+  } catch (_) {
+    /* cancelled */
   }
 }
 
@@ -2917,6 +3320,12 @@ $id("budget-input").addEventListener("input", (e) => {
 // =====================================================
 
 $id("share-summary").addEventListener("click", shareMonthlySummary);
+$id("summary-share").addEventListener("click", shareSummaryImage);
+$id("summary-save").addEventListener("click", downloadSummaryImage);
+$id("summary-close").addEventListener("click", closeSummaryModal);
+$id("summary-modal").addEventListener("click", (e) => {
+  if (e.target.id === "summary-modal") closeSummaryModal();
+});
 
 // =====================================================
 // PIN SYSTEM

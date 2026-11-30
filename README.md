@@ -1,4 +1,4 @@
-# FinTrack v18.3 - Personal Expense Tracker (PWA)
+# FinTrack v18.4 - Personal Expense Tracker (PWA)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Built with HTML5](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
@@ -8,10 +8,11 @@
 [![Deployed on Cloudflare Pages](https://img.shields.io/badge/Deployed%20on-Cloudflare%20Pages-F38020?logo=cloudflare&logoColor=white)](https://fintrack-ar.pages.dev)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white)](https://github.com/ayush-rathour/fintrack)
 
-> **FinTrack** is a modern, offline-first personal expense tracker built with semantic HTML5, hand-written CSS3, and vanilla JavaScript (ES6+). Packaged as an installable Progressive Web App, it lets users record, search, filter, analyse, and export everyday spending with all data kept entirely on-device in `localStorage`. No accounts, no backend, no network calls beyond loading static assets and CDN libraries.
+> **FinTrack** is a modern, offline-first personal expense tracker built with semantic HTML5, hand-written CSS3, and vanilla JavaScript (ES6+). Packaged as an installable Progressive Web App, it lets users record, search, filter, analyse, share, and export everyday spending with all data kept entirely on-device in `localStorage`. No accounts, no backend, no network calls beyond loading static assets and CDN libraries.
 
 **Live Application:** https://fintrack-ar.pages.dev
-**Installable APK:** https://ayushrathour.site/assets/files/fintrack_v17.apk
+
+**Installable APK:** https://ayushrathour.site/assets/files/fintrack_latest.apk
 
 > **Note:** FinTrack currently focuses on expense tracking only. Income tracking and full balance management are not yet implemented (see Roadmap).
 
@@ -30,15 +31,18 @@
 9. Performance & Accessibility
 10. Privacy & Security
 11. Browser Support
-12. Credits & Attributions
-13. Contact
-14. License
+12. What's New in v18.4
+13. Version Information
+14. Roadmap
+15. Credits & Attributions
+16. Contact
+17. License
 
 ---
 
 # Overview
 
-FinTrack is a lightweight, framework-free finance app that helps people track and understand their spending without any server, account, or cloud dependency. Everything the transaction ledger, the theme preference, the PIN hash, the monthly budget lives in the browser's `localStorage` on the user's own device.
+FinTrack is a lightweight, framework-free finance app that helps people track and understand their spending without any server, account, or cloud dependency. Everything - the transaction ledger, the theme preference, the PIN hash, the monthly budget - lives in the browser's `localStorage` on the user's own device.
 
 The v18 interface is a ground-up redesign called **Midnight Sapphire**: deep ink navy, a sapphire primary and a champagne-gold highlight, with an **Ivory** light theme that echoes the AR.dev portfolio. It is a five-page app (**Dashboard**, **Transactions**, **Insights**, **Analytics**, **Settings**) with a sidebar on desktop, an icon rail on tablets and a floating bottom bar on phones. Expenses are added from a shared sheet (a centred dialog on desktop, a bottom sheet on mobile) available on every page. The dashboard's centrepiece is a spending-flow diagram that shows how the month's money splits across categories.
 
@@ -48,16 +52,15 @@ The v18 interface is a ground-up redesign called **Midnight Sapphire**: deep ink
 
 ## User Experience & Interface
 
-- **Four-tab app shell** (Home / Insights / Charts / Settings) with a floating pill-shaped bottom navigation bar, animated tab-switch transitions (slide left/right depending on direction), and a sliding highlight pill behind the active icon.
-- **Light & dark themes**, toggled from Settings via a two-way animated switch; the choice is persisted in `localStorage` and re-applied on load. Charts, category colors, and badge colors all have dedicated dark-mode palettes.
-- **Sticky header** showing the app name and a live "This Month" spend chip that flashes on update.
-- **Sticky search bar and filter bar** on the Home tab so they stay visible while scrolling a long transaction list.
-- **Animated statistics**: total spent, today's spend, and daily average count up/down smoothly whenever the underlying numbers change, with a pop animation on the value itself.
+- **Five-page app shell** (Dashboard / Transactions / Insights / Analytics / Settings) with a sidebar on desktop, an icon rail on tablets, and a floating bottom bar on phones.
+- **Midnight Sapphire (dark) and Ivory (light) themes**, switched from Settings; the choice is persisted in `localStorage` and re-applied on load. Charts, category colours, and badge colours all have dedicated dark-mode palettes.
+- **Shared add/edit expense sheet** available on every page (centred dialog on desktop, bottom sheet on mobile), plus an `n` keyboard shortcut and `transactions.html?cat=food` style deep links.
+- **Animated statistics**: dashboard figures count up/down smoothly whenever the underlying numbers change.
 - **Skeleton loading state** utility for the transaction list, and **scroll-reveal** animations (via `IntersectionObserver`) for list items beyond the first six.
-- **Ripple effect** on primary buttons, category chips, sort buttons, timer segments, tab buttons, PIN keys, and modal buttons.
+- **Ripple effect** on primary buttons, category chips, sort buttons, timer segments, PIN keys, and modal buttons.
 - **Toast notification system** (success / error / info / warning) with auto-dismiss progress bars, plus a dedicated **undo toast** used for deletions.
-- **Glass-style modal windows** for confirmations, custom export, and data import.
-- Fully **responsive layout** with dedicated breakpoints for ≤380px, ≤600px, and ≥901px (desktop gets a centered, rounded "phone-card" shell).
+- **Glass-style modal windows** for confirmations, custom export, data import, and the monthly summary bill preview.
+- Fully **responsive layout** from 320px phones to wide desktops, with dedicated breakpoints for small phones, tablets, and desktop.
 
 ---
 
@@ -66,19 +69,19 @@ The v18 interface is a ground-up redesign called **Midnight Sapphire**: deep ink
 ### Recording & Editing
 
 - Add an expense with **description** (up to 60 characters, with a live counter that turns amber near the limit and red/pulses at the limit), **amount**, **date**, and **category**.
-- **In-place editing**: clicking edit on a transaction loads it back into the form, highlights the form card and the row being edited, and swaps the submit button to "Update Expense."
-- **One-click delete with a 5-second Undo window** via a dedicated undo toast deleted items can be restored before the toast expires.
+- **In-place editing**: choosing edit on a transaction loads it back into the shared sheet and swaps the submit button to "Update Expense."
+- **One-click delete with a 5-second Undo window** via a dedicated undo toast - deleted items can be restored before the toast expires.
 - Smooth **exit/entry animations**: new rows get a border "flash," deleted rows animate out and collapse, and the list uses keyed diffing so re-renders don't cause flicker.
 
 ### Categories
 
-Transactions are organised into eight built-in categories, each with its own icon and color (light/dark variants):
+Transactions are organised into eight built-in categories, each with its own icon and colour (light/dark variants):
 
 - Food & Dining
 - Travel
 - Shopping
 - Health
-- Entertainment (labeled "Fun" in the picker)
+- Fun
 - Bills
 - Education
 - Other
@@ -87,43 +90,46 @@ Transactions are organised into eight built-in categories, each with its own ico
 
 - **Instant search** (debounced) across description, amount, formatted date, and category.
 - **Sort toggle** by Date or Amount, click again to flip ascending/descending (with an animated arrow icon).
-- **Category filter dropdown** to narrow the list to a single category.
+- **Category filter** to narrow the list to a single category, also reachable through `?cat=` deep links.
 - **Empty state** illustration when no transactions match the current filters.
 
 ---
 
-## Spending Analytics & Visualisation (Home & Charts tabs)
+## Spending Analytics & Visualisation (Dashboard & Analytics pages)
 
-### Live Summary Stats (Home)
+### Live Summary Stats (Dashboard)
 
-- **Total Spent** and total transaction count.
-- **Today's spend** and today's transaction count.
-- **Daily Average** (based on the span of days between the first and last recorded expense, capped at 90 days) and the number of active days it covers.
-- **This Month** total shown as a pill in the sticky header.
-- **Monthly budget bar** (only shown once a budget is set in Settings): fills proportionally to spend, turns amber past 80% and red/pulsing once over budget, and shows remaining/over-budget amount.
+- **Today** - today's spend and transaction count.
+- **Daily average** - based on the span of days between the first and last recorded expense (capped at 90 days) and the number of active days it covers.
+- **Biggest this month** - the largest single expense of the current month.
+- **All-time spent** - total amount and total number of expenses.
+- **Where your money went** - a spending-flow diagram showing how the month's total splits across categories, with a month stepper to look at earlier months.
+- **Month in brief** - a ring summary of the month, plus an interactive daily **spending trend**.
+- **Monthly budget bar** (set in Settings): fills proportionally to spend, turns amber past 80% and red/pulsing once over budget, and shows remaining/over-budget amount.
+- **Recent transactions** with a link through to the full list.
 
 ### Interactive Charts (Chart.js)
 
 All charts respect the selected time period (**7 Days / 30 Days / 3 Months / All Time**, via an animated sliding-pill switcher) and automatically re-theme when switching light/dark mode:
 
-- **Daily Spending Trend** a filled line chart of spend per day, with gradient fill and smart point sizing for dense data.
-- **Category Breakdown** a doughnut chart with a generated legend beneath it.
-- **Weekly Comparison** a bar chart of the last 8 Monday–Sunday calendar weeks, highlighting the current week and the single highest-spending week, plus a stat strip (This Week / Last Week / % Change / Records).
+- **Daily Spending Trend** - a filled line chart of spend per day, with gradient fill and smart point sizing for dense data.
+- **Category Breakdown** - a doughnut chart with a generated legend beneath it.
+- **Weekly Comparison** - a bar chart of the last 8 Monday-Sunday calendar weeks, highlighting the current week and the single highest-spending week, plus a stat strip (This Week / Last Week / % Change / Records).
 - Each chart shows a friendly **empty-state overlay** (icon + message) instead of a blank canvas when there's no data for the selected period.
 - Every chart can be **exported as a PNG** via a dedicated download button on its card.
 
 ---
 
-## Smart Insights Engine (Insights tab)
+## Smart Insights Engine (Insights page)
 
 Insight cards are generated dynamically from the current transaction data and rendered as **expandable accordion cards** (tap to expand a detail panel; only one stays open at a time). Cards currently generated:
 
-1. **This Month** total spend, count, daily average, and a breakdown of the month's top 3 categories, with a biggest-expense callout.
-2. **Top Spending Category** the all-time leading category with its share of total spend, a full category breakdown bar list, and the top 5 individual expenses in that category.
-3. **Weekly Trend** compares the last 7 days to the previous 7 days (increasing / decreasing / stable), with a day-by-day bar breakdown of the current week.
-4. **Largest Expense** the single biggest transaction on record, its % of total spend, and a top-5 "biggest expenses" list.
-5. **30-Day Daily Average** average daily spend over the trailing 30 days, a projected monthly total, and a week-by-week (Week 1–4) breakdown.
-6. **Recurring Expense** auto-detects any description repeated 3+ times, shows total/average/yearly-projected spend on it, its most recent occurrences, and a ranked list of all other recurring expenses.
+1. **This Month** - total spend, count, daily average, and a breakdown of the month's top 3 categories, with a biggest-expense callout.
+2. **Top Spending Category** - the all-time leading category with its share of total spend, a full category breakdown bar list, and the top 5 individual expenses in that category.
+3. **Weekly Trend** - compares the last 7 days to the previous 7 days (increasing / decreasing / stable), with a day-by-day bar breakdown of the current week.
+4. **Largest Expense** - the single biggest transaction on record, its % of total spend, and a top-5 "biggest expenses" list.
+5. **30-Day Daily Average** - average daily spend over the trailing 30 days, a projected monthly total, and a week-by-week (Week 1-4) breakdown.
+6. **Recurring Expense** - auto-detects any description repeated 3+ times, shows total/average/yearly-projected spend on it, its most recent occurrences, and a ranked list of all other recurring expenses.
 
 Each card includes a short plain-language observation and a practical tip; cards only appear when there's enough data to support them (e.g., the recurring-expense card is skipped entirely if nothing repeats).
 
@@ -136,16 +142,17 @@ Your expense data never leaves your device: there is no login and no cloud sync.
 ### PIN Lock
 
 - **4-digit PIN** entered via an on-screen numeric keypad (also supports the physical keyboard: digits, Backspace/Delete, Enter).
-- PINs are never stored in plain text each PIN is combined with a randomly generated, persisted salt and hashed with **SHA-256** (`crypto.subtle.digest`) before being saved to `localStorage`.
+- PINs are never stored in plain text - each PIN is combined with a randomly generated, persisted salt and hashed with **SHA-256** (`crypto.subtle.digest`) before being saved to `localStorage`.
 - Full **Set / Change / Remove PIN** flows, each requiring the correct current PIN before a change or removal takes effect.
 - **3 wrong attempts trigger a 30-second lockout**, with a live countdown message; the lockout state is persisted so it survives a page refresh.
-- **Auto-lock on inactivity**: choose 15s / 30s / 1m / 2m / Off from a sliding segmented control in Settings. Any mouse move, key press, touch, click, or scroll resets the idle timer; once it fires (and a PIN is set), the PIN overlay reappears automatically.
+- **Auto-lock on inactivity**: choose 15s / 30s / 1m / 2m / Off from a segmented control in Settings. Any mouse move, key press, touch, click, or scroll resets the idle timer; once it fires (and a PIN is set), the PIN overlay reappears automatically.
+- The PIN stays unlocked across pages within a browser tab.
 - Visual feedback on entry: dots fill as digits are typed, the PIN box shakes on a wrong entry, and flashes green on success.
 
 ### Data Ownership
 
 - All expenses, the PIN hash + salt, the theme choice, the budget, and the auto-lock preference are stored exclusively in the browser's `localStorage`.
-- **Clear All Data** (in Settings, behind a confirmation modal) wipes `localStorage` entirely including the PIN and reloads the app.
+- **Clear All Data** (in Settings, behind a confirmation modal) wipes `localStorage` entirely - including the PIN - and reloads the app.
 
 ---
 
@@ -153,25 +160,42 @@ Your expense data never leaves your device: there is no login and no cloud sync.
 
 ### Export
 
-- **Export PDF** a full, all-time report generated client-side with **jsPDF + jsPDF-AutoTable**: branded header, generation date, five summary stat cards (total expenses, total amount, 90-day daily average, highest-spend category, highest-spend day), a complete sorted transaction table, and a footer with page numbers and a linked developer credit on every page.
-- **Export JSON** downloads the full transaction array as a formatted `.json` backup file.
-- **Custom Export** opens a modal to choose a **time period** (This Month / Last Month / Last 3 Months / This Year / Custom Range with start & end date pickers) and/or a **category filter**, with a live "matching transactions" counter, then export the filtered result as either a similarly branded **PDF** or a **JSON** file.
-- **Export chart images** any of the three Chart.js visualisations can be saved as a standalone PNG.
-- **Share Monthly Summary** builds a formatted text digest for the current month (total, transaction count, daily average, trend vs. last month, budget usage if set, top 3 categories with emoji medals, and the single biggest expense) and either opens the native share sheet (`navigator.share`) or copies it to the clipboard as a fallback.
+- **Export PDF** - a full, all-time report generated client-side with **jsPDF + jsPDF-AutoTable**: branded header, generation date, five summary stat cards (total expenses, total amount, 90-day daily average, highest-spend category, highest-spend day), a complete sorted transaction table, and a footer with page numbers and a linked developer credit on every page.
+- **Export JSON** - downloads the full transaction array as a formatted `.json` backup file.
+- **Custom Export** - opens a modal to choose a **time period** (This Month / Last Month / Last 3 Months / This Year / Custom Range with start & end date pickers) and/or a **category filter**, with a live "matching transactions" counter, then export the filtered result as either a similarly branded **PDF** or a **JSON** file.
+- **Export chart images** - any of the three Chart.js visualisations can be saved as a standalone PNG.
+
+### Share Monthly Summary (new in v18.4)
+
+**Settings → Share monthly summary** now produces a **bill-style image** instead of a plain text digest. The image is drawn on-device with the Canvas API (no extra libraries, works offline) as a white ticket with side notches, a dashed tear line, a scalloped bottom edge, and a barcode, regardless of the active theme. It contains the same data the old text summary had:
+
+- The month and year, with the FinTrack icon.
+- **Total spent**, **Transactions**, and **Daily average**.
+- **Trend** versus last month (percentage and amount, red when spending rose and green when it fell); omitted when there is no data for last month.
+- **Budget** (amount, % used, amount left, progress bar) when a monthly budget is set.
+- **Top 3 categories** with colour dots, amounts, and share of the month.
+- The **biggest expense** with its description and date.
+
+A preview modal opens with **Share**, **Save image**, and **Close** buttons:
+
+- **Share** uses the native share sheet with the image file (`navigator.share` with files) and only appears on browsers that support sharing files, mostly phones.
+- **Save image** downloads the bill as a high-resolution PNG (`FinTrack-<Month>-<Year>.png`).
+- If the image cannot be generated, FinTrack falls back to the previous text summary (native share or copy to clipboard), so sharing never fails outright.
+- The barcode is purely decorative and is generated deterministically from the month, total, and transaction count.
 
 ### Import
 
 - Import from **CSV or JSON** via a file picker.
 - CSV parsing handles quoted fields and commas within quotes (a minimal RFC 4180-style line parser).
 - After parsing, a preview modal shows how many valid transactions were detected, then lets the user choose:
-  - **Merge** appends new transactions while skipping exact duplicates (matched on date + description + amount), reporting how many were added vs. skipped.
-  - **Replace All** wipes the existing ledger and replaces it with the imported data.
+  - **Merge** - appends new transactions while skipping exact duplicates (matched on date + description + amount), reporting how many were added vs. skipped.
+  - **Replace All** - wipes the existing ledger and replaces it with the imported data.
 
 ---
 
 ## Storage Usage Summary
 
-The Settings tab's **Storage Summary** panel shows, live:
+The Settings page's **Storage** panel shows, live:
 
 - Total number of recorded expenses.
 - The size of the stored expense data (via `Blob` size, in KB).
@@ -183,10 +207,10 @@ The Settings tab's **Storage Summary** panel shows, live:
 
 FinTrack ships a `manifest.json` and a `service-worker.js`, making it installable and offline-capable:
 
-- **Installable** on Android, iOS, Windows, macOS, and Linux, with standalone display mode and a dedicated app icon/screenshot.
+- **Installable** on Android, iOS, Windows, macOS, and Linux, with standalone display mode and a dedicated app icon.
 - **App shortcuts** (long-press the icon on supported platforms) for "Add Expense" and "View Insights."
-- **Offline-first caching**: the service worker pre-caches the app shell (HTML, CSS, JS, manifest, icon) plus the Chart.js, Phosphor Icons, and Google Fonts CDN assets on install, serves cached responses instantly, and refreshes the cache in the background on every fetch (stale-while-revalidate style). Navigation requests fall back to the cached `index.html` if the network is unavailable.
-- **Automatic cache versioning**: the service worker's cache name is tied to the app version (currently `fintrack-expense-v18.3`), and old caches are purged on activation.
+- **Offline-first caching**: the service worker pre-caches the app shell (HTML, CSS, JS, manifest, icon) plus the Chart.js, jsPDF, Phosphor Icons, and Google Fonts CDN assets on install, serves cached responses instantly, and refreshes the cache in the background on every fetch (stale-while-revalidate style). Navigation requests fall back to the cached `index.html` if the network is unavailable.
+- **Automatic cache versioning**: the service worker's `CACHE_NAME` is bumped with each release (currently `fintrack-expense-v19.1`), and old caches are purged on activation so returning users always receive the latest files.
 
 ---
 
@@ -198,6 +222,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 | Styling             | CSS3 (Custom Properties, Flexbox, CSS Grid, Animations, Media Queries) |
 | Scripting           | Vanilla JavaScript (ES6+)                                              |
 | Data Visualisation  | Chart.js                                                               |
+| Summary Image       | Canvas 2D API (bill-style monthly summary, no library)                 |
 | PDF Generation      | jsPDF + jsPDF-AutoTable                                                |
 | Icons               | Phosphor Icons (duotone + bold weights, used across the UI)            |
 | Fonts               | Google Fonts: Bricolage Grotesque (display), Figtree (body)            |
@@ -221,36 +246,37 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 ├── transactions.html     # Search, sort, filter, edit expenses
 ├── insights.html         # Expandable smart-insight cards
 ├── analytics.html        # Chart.js charts
-├── settings.html         # Theme, budget, PIN, import/export, about
+├── settings.html         # Theme, budget, PIN, import/export, share summary, about
 ├── manifest.json         # Web App Manifest (must stay in the root)
 ├── service-worker.js     # Offline caching (must stay in the root for full scope)
 ├── css/
 │   └── styles.css        # Design tokens (dark + light) and all components
 ├── js/
 │   ├── shell.js          # Shared chrome: sidebar, top bar, mobile nav, add sheet, PIN, modals
-│   ├── script.js         # Core logic: state, rendering, charts, PDF, PIN
+│   ├── script.js         # Core logic: state, rendering, charts, PDF, PIN, summary bill
 │   └── home.js           # Dashboard-only widgets
 ├── assets/
 │   └── icons/
-│       └── icon.png               # Single app icon (512 px) used for favicon, PWA, iOS and in-app logo
+│       └── icon.png               # Single app icon (512 px) used for favicon, PWA, iOS, in-app logo and the summary bill
 ├── LICENCE
 └── README.md
 ```
 
-> **Note:** All application files should remain within the project root. The relative paths in the manifest, service worker, and `<link>`/`<script>` tags depend on this structure for correct offline caching.
+> **Note:** All application files should remain within the project root. The relative paths in the manifest, service worker, and `<link>`/`<script>` tags depend on this structure for correct offline caching. The summary bill loads `assets/icons/icon.png` from the same origin; hosting the icon elsewhere would taint the canvas and block image export.
 
 ---
 
 # Application Modules
 
-| Module               | Description                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| **Dashboard (Home)** | Stats strip, budget bar, expense form, and searchable/sortable/filterable transaction list.      |
-| **Insights**         | Auto-generated, expandable analysis cards covering monthly, category, trend, and recurring data. |
-| **Charts**           | Chart.js visualisations (trend, category doughnut, weekly comparison) with PNG export.           |
-| **Settings**         | Theme, budget, auto-lock timer, data export/import, storage stats, PIN security, About info.     |
-| **Security**         | SHA-256-hashed PIN lock, lockout protection, and inactivity auto-lock.                           |
-| **Import & Export**  | CSV/JSON import (merge or replace), full & custom PDF/JSON export, chart PNG export, share.      |
+| Module              | Description                                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard**       | Today / daily average / biggest / all-time stats, spending flow, month in brief, trend, budget bar and recent transactions. |
+| **Transactions**    | Searchable, sortable, filterable ledger with in-place edit and undoable delete.                                             |
+| **Insights**        | Auto-generated, expandable analysis cards covering monthly, category, trend, and recurring data.                            |
+| **Analytics**       | Chart.js visualisations (trend, category doughnut, weekly comparison) with PNG export.                                      |
+| **Settings**        | Theme, budget, auto-lock timer, data export/import, share summary bill, storage stats, PIN security, About info.            |
+| **Security**        | SHA-256-hashed PIN lock, lockout protection, and inactivity auto-lock.                                                      |
+| **Import & Export** | CSV/JSON import (merge or replace), full & custom PDF/JSON export, chart PNG export, bill-image share.                      |
 
 ---
 
@@ -258,7 +284,7 @@ FinTrack ships a `manifest.json` and a `service-worker.js`, making it installabl
 
 ## Prerequisites
 
-FinTrack requires no build tools, package managers, or external dependencies to run locally just a modern web browser.
+FinTrack requires no build tools, package managers, or external dependencies to run locally - just a modern web browser.
 
 ## Running Locally
 
@@ -273,16 +299,16 @@ cd fintrack
 
 Ensure the following are present in the project root:
 
-- `index.html`
-- `styles.css`
-- `script.js`
+- `index.html`, `transactions.html`, `insights.html`, `analytics.html`, `settings.html`
+- `css/styles.css`
+- `js/shell.js`, `js/script.js`, `js/home.js`
 - `manifest.json`
 - `service-worker.js`
 - `assets/icons/icon.png`
 
 ### 3. Start a Local Server (Recommended)
 
-Serving through a lightweight local server ensures the Service Worker and PWA install prompt behave correctly (opening `index.html` directly via `file://` will work for the UI but skips service worker registration).
+Serving through a lightweight local server ensures the Service Worker, PWA install prompt, and the summary image export behave correctly (opening `index.html` directly via `file://` will work for most of the UI but skips service worker registration, and browsers treat the icon as cross-origin, which blocks saving the summary image).
 
 Using Python:
 
@@ -304,27 +330,29 @@ Visit `http://localhost:8000` in your browser. The service worker registers auto
 
 # Configuration Guide
 
-| What to Change             | Where                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| Application title          | `index.html` `<title>`                                                                         |
-| Meta tags & SEO            | `index.html` `<head>`                                                                          |
-| Theme colours (dark/light) | `styles.css` `:root`/`[data-theme="dark"]` and `[data-theme="light"]` custom properties        |
-| Categories & icons         | `script.js` `CAT`, `CAT_COLORS`, `CAT_COLORS_DARK` objects                                     |
-| Chart appearance           | `script.js` `renderTrendChart`, `renderCategoryChart`, `renderWeeklyChart`, `getChartDefaults` |
-| Insight rules              | `script.js` `renderInsights()`                                                                 |
-| PIN security logic         | `script.js` PIN system block (hashing, lockout, auto-lock)                                     |
-| PDF layout                 | `script.js` `export-pdf` handler & `generateCustomPDFReport()`                                 |
-| Import validation          | `script.js` `importFile` change handler & `parseCSVLine()`                                     |
-| Auto-lock durations        | `index.html` `.timer-seg` buttons + `script.js` `initTimerSegments()`                          |
-| Service Worker cache       | `service-worker.js` `CACHE_NAME`, `APP_SHELL`                                                  |
-| Application icon           | `assets/icons/icon.png` (the only icon file; replace it with a 512×512 PNG)                    |
-| PWA metadata               | `manifest.json`                                                                                |
+| What to Change             | Where                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Application title          | `index.html` `<title>`                                                                               |
+| Meta tags & SEO            | Each page's `<head>`                                                                                 |
+| Theme colours (dark/light) | `css/styles.css` `:root`/`[data-theme="dark"]` and `[data-theme="light"]` custom properties          |
+| Categories & icons         | `js/script.js` `CAT`, `CAT_COLORS`, `CAT_COLORS_DARK` objects                                        |
+| Chart appearance           | `js/script.js` `renderTrendChart`, `renderCategoryChart`, `renderWeeklyChart`, `getChartDefaults`    |
+| Insight rules              | `js/script.js` `renderInsights()`                                                                    |
+| PIN security logic         | `js/script.js` PIN system block (hashing, lockout, auto-lock)                                        |
+| PDF layout                 | `js/script.js` `export-pdf` handler & `generateCustomPDFReport()`                                    |
+| Summary bill content       | `js/script.js` `getMonthlySummaryData()` (what is shown) and `layoutSummaryBill()` (how it is drawn) |
+| Summary bill preview modal | `js/shell.js` `#summary-modal` markup and `css/styles.css` `.summary-box` / `.summary-img`           |
+| Import validation          | `js/script.js` `importFile` change handler & `parseCSVLine()`                                        |
+| Auto-lock durations        | `settings.html` `.timer-seg` buttons + `js/script.js` `initTimerSegments()`                          |
+| Service Worker cache       | `service-worker.js` `CACHE_NAME`, `APP_SHELL`                                                        |
+| Application icon           | `assets/icons/icon.png` (the only icon file; replace it with a 512×512 PNG)                          |
+| PWA metadata               | `manifest.json`                                                                                      |
 
 ---
 
 # Deployment
 
-FinTrack is a static PWA and can be deployed to any static hosting provider no server-side processing required.
+FinTrack is a static PWA and can be deployed to any static hosting provider - no server-side processing required.
 
 **Live Application:** https://fintrack-ar.pages.dev
 **Repository:** https://github.com/ayush-rathour/fintrack
@@ -341,23 +369,27 @@ FinTrack is a static PWA and can be deployed to any static hosting provider no s
 
 Equally compatible with Netlify, GitHub Pages, Vercel, Firebase Hosting, Surge, Render Static Sites, or any static file server. Preserve the full directory structure so the manifest and service worker resolve correctly.
 
+> **After each release:** bump `CACHE_NAME` in `service-worker.js` so installed copies pick up the new files.
+
 ---
 
 # Performance & Accessibility
 
 ### Performance
 
-- No frameworks or bundlers plain HTML/CSS/JS served directly.
+- No frameworks or bundlers - plain HTML/CSS/JS served directly.
 - Service-worker asset caching for fast repeat loads and offline use.
 - Chart.js instances are updated in place (not destroyed/recreated) where possible to avoid flicker and reduce work.
 - Keyed DOM diffing for the transaction list avoids full re-renders on every change.
 - CSS custom properties drive theming so no JS re-styling pass is needed beyond toggling `data-theme`.
+- The summary bill is rendered only on demand, at 3x resolution for sharp sharing, and its image URL is released as soon as the preview closes.
 
 ### Accessibility
 
 - Semantic HTML5 structure with `role`, `aria-modal`, `aria-live`, `aria-selected`, and `aria-expanded` attributes on interactive regions (PIN dialog, tabs, insight cards, toast region).
-- Keyboard support for the PIN pad (digits, Backspace/Delete, Enter) and `focus-visible` outlines on all major interactive controls.
+- Keyboard support for the PIN pad (digits, Backspace/Delete) and `focus-visible` outlines on all major interactive controls.
 - Descriptive `aria-label`s on icon-only buttons (theme toggle, keypad delete/submit, search input).
+- The summary bill preview is a labelled dialog and its image has descriptive alt text.
 - Touch targets sized for mobile use, with actions always visible (not hover-only) on small screens.
 
 ---
@@ -366,8 +398,9 @@ Equally compatible with Netlify, GitHub Pages, Vercel, Firebase Hosting, Surge, 
 
 FinTrack does not require user accounts, registration, or internet connectivity to function, and does not use cloud storage or external databases. The site uses Google Analytics to collect anonymous usage statistics (e.g. page views, device and country); no transaction data is ever included. All transaction data, security settings, and preferences remain exclusively in the browser's `localStorage` on the user's own device.
 
-- No transaction data is ever transmitted anywhere the only network requests are for loading the static app shell, its CDN dependencies (fonts, icons, Chart.js, jsPDF), and Google Analytics.
+- No transaction data is ever transmitted anywhere - the only network requests are for loading the static app shell, its CDN dependencies (fonts, icons, Chart.js, jsPDF), and Google Analytics.
 - PIN codes are salted and SHA-256 hashed before storage; the plain PIN is never persisted.
+- The summary bill is generated entirely on the device; it is only shared when the user taps Share or saves it.
 - Data only leaves the device when the user explicitly exports or shares it.
 
 ---
@@ -381,15 +414,17 @@ FinTrack relies on modern browser features:
 - `localStorage`
 - ES6+ JavaScript
 - `crypto.subtle` (Web Crypto API) for PIN hashing
-- Canvas-based Chart.js rendering
+- Canvas rendering (Chart.js and the summary bill)
 - `IntersectionObserver` for scroll-reveal
+- Web Share API with files (optional) for sharing the summary image; browsers without it simply offer **Save image**
 
 Tested on the latest stable releases of Chrome, Edge, Firefox, Safari, Brave, Opera, and Samsung Internet. Older browsers lacking these APIs (particularly Web Crypto and Service Workers) will lose PIN security and offline support respectively.
 
 ---
 
-# What's new in v18.3
+# What's New in v18.4
 
+- **Bill-style monthly summary:** Settings → Share monthly summary now creates a ticket-style bill image (same data as the old text digest) with a preview, a Share button where supported, and a Save image button. The text digest remains as an automatic fallback.
 - Redesigned UI (Midnight Sapphire dark theme, Ivory light theme), fully responsive from 320px phones to wide desktops.
 - Multi-page structure; the PIN stays unlocked across pages within a browser tab.
 - Dashboard with spending flow, month stepper, month-in-brief ring and interactive trend.
@@ -404,7 +439,7 @@ Tested on the latest stable releases of Chrome, Edge, Firefox, Safari, Brave, Op
 
 | Property         | Value                  |
 | ---------------- | ---------------------- |
-| Current Version  | **v17.7**              |
+| Current Version  | **v18.4**              |
 | Release Type     | Stable                 |
 | Application Type | Progressive Web App    |
 | Platform         | Static Web Application |
@@ -434,14 +469,14 @@ These aim to grow FinTrack from a dedicated expense tracker into a fuller person
 
 ### Libraries
 
-- **Chart.js** interactive data visualisation.
-- **jsPDF** & **jsPDF-AutoTable** client-side PDF report generation.
-- **Phosphor Icons** (duotone + bold) primary iconography throughout the UI.
-- **Google Fonts (Bricolage Grotesque, Figtree)** typefaces.
+- **Chart.js** - interactive data visualisation.
+- **jsPDF** & **jsPDF-AutoTable** - client-side PDF report generation.
+- **Phosphor Icons** (duotone + bold) - primary iconography throughout the UI.
+- **Google Fonts (Bricolage Grotesque, Figtree)** - typefaces.
 
 ### Inspiration
 
-Design inspiration drawn from modern fintech products, Notion, and contemporary banking/budgeting dashboards.
+Design inspiration drawn from modern fintech products, Notion, and contemporary banking/budgeting dashboards. The bill-style summary takes its ticket layout from a payment-receipt reference design.
 
 All application logic, interface design, security implementation, analytics engine, and documentation were designed and developed by **Ayush Rathour** unless otherwise stated.
 

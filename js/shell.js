@@ -1,5 +1,5 @@
 /* =====================================================
-   FinTrack v18.3 - shell.js
+   FinTrack v18.4 - shell.js
    Builds the chrome shared by every page (sidebar, top bar,
    mobile nav, add-expense sheet, PIN lock, modals, toasts)
    and wraps the page's own <main id="page"> content.
@@ -107,7 +107,7 @@
             <i class="ph-duotone ph-shield-check"></i>
             <p>Your expenses never leave this device.</p>
           </div>
-          <a class="credit" href="https://ayushrathour.site" target="_blank" rel="noopener noreferrer">v18.3 · AR.dev</a>
+          <a class="credit" href="https://ayushrathour.site" target="_blank" rel="noopener noreferrer">v18.4 · AR.dev</a>
         </div>
       </aside>
 
@@ -259,6 +259,19 @@
       </div>
     </div>
 
+    <!-- Monthly summary bill -->
+    <div id="summary-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+      <div class="modal-box summary-box">
+        <h3 id="summary-title" class="sr-only">Monthly summary</h3>
+        <img id="summary-img" class="summary-img" alt="Monthly spending summary shown as a bill" />
+        <div class="modal-btns">
+          <button type="button" class="mbtn mbtn-primary" id="summary-share"><i class="ph-duotone ph-share-network"></i> Share</button>
+          <button type="button" class="mbtn mbtn-outline" id="summary-save"><i class="ph-duotone ph-download-simple"></i> Save image</button>
+          <button type="button" class="mbtn mbtn-ghost" id="summary-close">Close</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Confirm -->
     <div id="confirm-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="modal-box">
@@ -390,7 +403,8 @@
      the right; moving back slides it in from the left. */
   const idxOf = (u) => {
     try {
-      const f = new URL(u, location.href).pathname.split("/").pop() || "index.html";
+      const f =
+        new URL(u, location.href).pathname.split("/").pop() || "index.html";
       return NAV.findIndex((n) => n.href === f);
     } catch (_) {
       return -1;
@@ -402,7 +416,11 @@
   };
   window.addEventListener("pageswap", (e) => {
     if (e.viewTransition && e.activation && e.activation.entry)
-      addDir(e.viewTransition, idxOf(location.href), idxOf(e.activation.entry.url));
+      addDir(
+        e.viewTransition,
+        idxOf(location.href),
+        idxOf(e.activation.entry.url),
+      );
   });
   window.addEventListener("pagereveal", (e) => {
     const a = window.navigation && navigation.activation;

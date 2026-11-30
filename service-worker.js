@@ -1,4 +1,4 @@
-const CACHE_NAME = "fintrack-expense-v19.0";
+const CACHE_NAME = "fintrack-expense-v18.4";
 
 const APP_SHELL = [
   "/",
