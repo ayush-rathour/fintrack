@@ -2577,6 +2577,399 @@ function updateStorageStats() {
 // ORIGINAL EXPORT PDF & JSON (All Time)
 // =====================================================
 
+// =====================================================
+// SHARED PDF BUILDER - FinTrack Light ("Ivory") theme
+// =====================================================
+
+function buildFinTrackPDF(dataset, opts) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const pw = doc.internal.pageSize.getWidth();
+  const ph = doc.internal.pageSize.getHeight();
+  const ml = 14,
+    mr = 14,
+    uw = pw - ml - mr;
+
+  // Light theme tokens (mirrors css/styles.css [data-theme="light"])
+  const INK = [14, 22, 48],
+    TEXT2 = [76, 88, 120],
+    TEXT3 = [124, 135, 163],
+    PRIMARY = [31, 91, 214],
+    PRIMARY_SOFT = [226, 234, 249],
+    GOLD = [143, 106, 31],
+    GOLD_SOFT = [243, 234, 214],
+    BG = [243, 241, 236],
+    SURFACE = [255, 255, 255],
+    SURFACE2 = [248, 247, 243],
+    SURFACE3 = [239, 236, 229],
+    LINE = [225, 222, 215];
+
+  const hex2rgb = (h) => {
+    const n = parseInt(h.replace("#", ""), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const catColor = (k) => hex2rgb(CAT_COLORS[k] || CAT_COLORS.other);
+  const catLabel = (k) => (CAT[k] || CAT.other).label;
+
+  const fmtR = (n) => `Rs. ${fmt(n)}`;
+  const safeStr = (s) => String(s || "").replace(/[^\x00-\xFF]/g, "");
+  const fit = (txt, w) => {
+    const l = doc.splitTextToSize(String(txt), w);
+    return l.length > 1 ? l[0].replace(/.{0,2}$/, "..") : l[0] || "";
+  };
+
+  const paintBg = () => {
+    doc.setFillColor(...BG).rect(0, 0, pw, ph, "F");
+  };
+  const card = (x, y, w, h, fill) => {
+    doc
+      .setFillColor(...(fill || SURFACE))
+      .setDrawColor(...LINE)
+      .setLineWidth(0.25)
+      .roundedRect(x, y, w, h, 3, 3, "FD");
+  };
+  const sectionTitle = (txt, x, y) => {
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(8)
+      .setTextColor(...GOLD);
+    doc.text(txt, x, y);
+  };
+
+  // ---------- Stats ----------
+  const total = dataset.reduce((s, e) => s + e.amount, 0);
+  const catTotals = {},
+    dayTotals = {};
+  dataset.forEach((e) => {
+    catTotals[e.cat] = (catTotals[e.cat] || 0) + e.amount;
+    dayTotals[e.date] = (dayTotals[e.date] || 0) + e.amount;
+  });
+  const catSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+  const topCat = catSorted[0];
+  const topDay = Object.entries(dayTotals).sort((a, b) => b[1] - a[1])[0];
+  const dates = dataset.map((e) => e.date).sort();
+  const rangeLbl =
+    dates.length && dates[0] !== dates[dates.length - 1]
+      ? `${formatDate(dates[0])} - ${formatDate(dates[dates.length - 1])}`
+      : dates.length
+        ? formatDate(dates[0])
+        : "-";
+  const avgDaily = (() => {
+    if (dataset.length < 2) return total;
+    const ms = dataset.map((e) => new Date(e.date + "T00:00:00").getTime());
+    const span = Math.min(
+      Math.round((Math.max(...ms) - Math.min(...ms)) / 86400000) + 1,
+      90,
+    );
+    return total / (span || 1);
+  })();
+  const nowLbl = new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  // ---------- Page 1: background + header ----------
+  paintBg();
+  doc.setFillColor(...PRIMARY).roundedRect(ml, 13, 11, 11, 3, 3, "F");
+  doc.setFont("helvetica", "bold").setFontSize(13).setTextColor(255, 255, 255);
+  doc.text("F", ml + 5.5, 20.8, { align: "center" });
+  doc
+    .setFont("helvetica", "bold")
+    .setFontSize(17)
+    .setTextColor(...INK);
+  doc.text("FinTrack", ml + 15, 20.5);
+  doc
+    .setFont("helvetica", "normal")
+    .setFontSize(8.5)
+    .setTextColor(...TEXT3);
+  doc.text("Personal Finance Tracker", ml + 15, 25);
+
+  doc
+    .setFont("helvetica", "bold")
+    .setFontSize(11)
+    .setTextColor(...INK);
+  doc.text(opts.title, pw - mr, 19.5, { align: "right" });
+  doc
+    .setFont("helvetica", "normal")
+    .setFontSize(8.5)
+    .setTextColor(...TEXT3);
+  doc.text(`Generated ${nowLbl}`, pw - mr, 25, { align: "right" });
+
+  doc
+    .setDrawColor(...LINE)
+    .setLineWidth(0.25)
+    .line(ml, 30, pw - mr, 30);
+  doc
+    .setDrawColor(...PRIMARY)
+    .setLineWidth(0.9)
+    .line(ml, 30, ml + 22, 30);
+  doc.setLineWidth(0.2);
+
+  // ---------- Hero card ----------
+  const heroY = 37,
+    heroH = 34;
+  card(ml, heroY, uw, heroH);
+  doc
+    .setFillColor(...PRIMARY)
+    .roundedRect(ml, heroY + 7, 1.6, heroH - 14, 0.8, 0.8, "F");
+  doc
+    .setFont("helvetica", "bold")
+    .setFontSize(7.5)
+    .setTextColor(...TEXT3);
+  doc.text("TOTAL SPENT", ml + 8, heroY + 10);
+  doc
+    .setFont("helvetica", "bold")
+    .setFontSize(24)
+    .setTextColor(...INK);
+  doc.text(fmtR(total), ml + 8, heroY + 22);
+  doc
+    .setFont("helvetica", "normal")
+    .setFontSize(8.5)
+    .setTextColor(...TEXT2);
+  doc.text(
+    `${dataset.length} transaction${dataset.length === 1 ? "" : "s"}  |  ${rangeLbl}`,
+    ml + 8,
+    heroY + 29,
+  );
+
+  // Period / category pills (right side)
+  const pills = [{ t: opts.periodLabel, fill: PRIMARY_SOFT, col: PRIMARY }];
+  if (opts.categoryLabel)
+    pills.push({ t: opts.categoryLabel, fill: GOLD_SOFT, col: GOLD });
+  let py = heroY + 9;
+  doc.setFont("helvetica", "bold").setFontSize(8);
+  pills.forEach((p) => {
+    const w = doc.getTextWidth(p.t) + 9;
+    const px = pw - mr - 6 - w;
+    doc
+      .setFillColor(...p.fill)
+      .roundedRect(px, py - 4.6, w, 7.2, 3.6, 3.6, "F");
+    doc.setTextColor(...p.col);
+    doc.text(p.t, px + w / 2, py, { align: "center" });
+    py += 10;
+  });
+
+  // ---------- 4 stat cards ----------
+  const sY = heroY + heroH + 5,
+    sH = 25,
+    gap = 4,
+    sW = (uw - gap * 3) / 4;
+  const topPct = topCat && total ? Math.round((topCat[1] / total) * 100) : 0;
+  const stats = [
+    { label: "TRANSACTIONS", value: String(dataset.length), sub: "entries" },
+    { label: "DAILY AVERAGE", value: fmtR(avgDaily), sub: "per day" },
+    {
+      label: "TOP CATEGORY",
+      value: topCat ? catLabel(topCat[0]) : "-",
+      sub: topCat ? `${fmtR(topCat[1])} (${topPct}%)` : "",
+      color: topCat ? catColor(topCat[0]) : null,
+    },
+    {
+      label: "TOP SPEND DAY",
+      value: topDay ? formatDate(topDay[0]) : "-",
+      sub: topDay ? fmtR(topDay[1]) : "",
+    },
+  ];
+  stats.forEach((s, i) => {
+    const cx = ml + i * (sW + gap);
+    card(cx, sY, sW, sH);
+    const tx = cx + 5,
+      mw = sW - 9;
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(6.5)
+      .setTextColor(...TEXT3);
+    doc.text(s.label, tx, sY + 7);
+    if (s.color) doc.setFillColor(...s.color).circle(tx + 1, sY + 13, 1.2, "F");
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(10.5)
+      .setTextColor(...INK);
+    doc.text(
+      fit(s.value, mw - (s.color ? 4 : 0)),
+      tx + (s.color ? 4 : 0),
+      sY + 14.2,
+    );
+    doc
+      .setFont("helvetica", "normal")
+      .setFontSize(7)
+      .setTextColor(...TEXT2);
+    doc.text(fit(s.sub, mw), tx, sY + 20.5);
+  });
+
+  // ---------- Category breakdown ----------
+  let y = sY + sH + 8;
+  const rows = catSorted.slice(0, 8);
+  if (rows.length) {
+    const bH = 15 + rows.length * 8;
+    card(ml, y, uw, bH);
+    sectionTitle("SPENDING BY CATEGORY", ml + 6, y + 9);
+    const barX = ml + 50,
+      barW = uw - 50 - 46;
+    rows.forEach(([k, v], i) => {
+      const ry = y + 17 + i * 8;
+      const pct = total ? v / total : 0;
+      doc.setFillColor(...catColor(k)).circle(ml + 8, ry - 1, 1.4, "F");
+      doc
+        .setFont("helvetica", "normal")
+        .setFontSize(8.5)
+        .setTextColor(...INK);
+      doc.text(catLabel(k), ml + 12, ry);
+      doc
+        .setFillColor(...SURFACE3)
+        .roundedRect(barX, ry - 3, barW, 3.4, 1.7, 1.7, "F");
+      doc
+        .setFillColor(...catColor(k))
+        .roundedRect(barX, ry - 3, Math.max(barW * pct, 2), 3.4, 1.7, 1.7, "F");
+      doc
+        .setFont("helvetica", "bold")
+        .setFontSize(8)
+        .setTextColor(...INK);
+      doc.text(fmtR(v), pw - mr - 6, ry, { align: "right" });
+      doc
+        .setFont("helvetica", "normal")
+        .setFontSize(7.5)
+        .setTextColor(...TEXT3);
+      doc.text(`${Math.round(pct * 100)}%`, pw - mr - 38, ry, {
+        align: "right",
+      });
+    });
+    y += bH + 9;
+  }
+
+  // ---------- Transactions table ----------
+  sectionTitle("TRANSACTION HISTORY", ml, y);
+  doc
+    .setFont("helvetica", "normal")
+    .setFontSize(8)
+    .setTextColor(...TEXT3);
+  doc.text(`${dataset.length} total`, pw - mr, y, { align: "right" });
+
+  const body = [...dataset]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id))
+    .map((e) => [
+      formatDate(e.date),
+      safeStr(e.desc),
+      catLabel(e.cat),
+      fmtR(e.amount),
+    ]);
+  const catKeyByRow = [...dataset]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id))
+    .map((e) => e.cat);
+
+  doc.autoTable({
+    startY: y + 4,
+    head: [["Date", "Description", "Category", "Amount"]],
+    body,
+    foot: [["", "Total", "", fmtR(total)]],
+    showFoot: "lastPage",
+    theme: "plain",
+    styles: {
+      font: "helvetica",
+      fontSize: 8.8,
+      textColor: INK,
+      overflow: "linebreak",
+      cellPadding: { top: 3.2, bottom: 3.2, left: 4, right: 4 },
+      lineWidth: 0,
+    },
+    headStyles: {
+      fillColor: INK,
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      fontSize: 8,
+    },
+    bodyStyles: { fillColor: SURFACE },
+    alternateRowStyles: { fillColor: SURFACE2 },
+    footStyles: {
+      fillColor: PRIMARY_SOFT,
+      textColor: PRIMARY,
+      fontStyle: "bold",
+      fontSize: 9.5,
+    },
+    columnStyles: {
+      0: { cellWidth: 28, textColor: TEXT2 },
+      1: { cellWidth: "auto" },
+      2: { cellWidth: 42 },
+      3: { cellWidth: 36, halign: "right", fontStyle: "bold" },
+    },
+    margin: { left: ml, right: mr, top: 22, bottom: 22 },
+    didParseCell: (d) => {
+      if (d.section === "body" && d.column.index === 2) {
+        d.cell.styles.cellPadding = {
+          top: 3.2,
+          bottom: 3.2,
+          left: 9,
+          right: 3,
+        };
+      }
+    },
+    didDrawCell: (d) => {
+      if (d.section === "body") {
+        // hairline separator
+        doc
+          .setDrawColor(...LINE)
+          .setLineWidth(0.15)
+          .line(
+            d.cell.x,
+            d.cell.y + d.cell.height,
+            d.cell.x + d.cell.width,
+            d.cell.y + d.cell.height,
+          );
+        // category colour dot
+        if (d.column.index === 2) {
+          doc
+            .setFillColor(...catColor(catKeyByRow[d.row.index]))
+            .circle(d.cell.x + 5, d.cell.y + d.cell.height / 2, 1.3, "F");
+        }
+      }
+    },
+    didAddPage: () => {
+      paintBg();
+      doc.setFillColor(...PRIMARY).roundedRect(ml, 9, 6, 6, 1.6, 1.6, "F");
+      doc
+        .setFont("helvetica", "bold")
+        .setFontSize(8)
+        .setTextColor(255, 255, 255);
+      doc.text("F", ml + 3, 13.3, { align: "center" });
+      doc.setFontSize(10).setTextColor(...INK);
+      doc.text("FinTrack", ml + 9, 13.6);
+      doc
+        .setFont("helvetica", "normal")
+        .setFontSize(8)
+        .setTextColor(...TEXT3);
+      doc.text(opts.title, pw - mr, 13.6, { align: "right" });
+      doc
+        .setDrawColor(...LINE)
+        .setLineWidth(0.25)
+        .line(ml, 18, pw - mr, 18);
+    },
+  });
+
+  // ---------- Footer on every page ----------
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc
+      .setDrawColor(...LINE)
+      .setLineWidth(0.25)
+      .line(ml, ph - 16, pw - mr, ph - 16);
+    doc
+      .setFont("helvetica", "normal")
+      .setFontSize(8)
+      .setTextColor(...TEXT3);
+    doc.text("FinTrack", ml, ph - 10);
+    doc.text(`Page ${i} of ${pageCount}`, pw / 2, ph - 10, { align: "center" });
+    doc.setFont("helvetica", "bold").setTextColor(...PRIMARY);
+    doc.textWithLink("AR.dev", pw - mr, ph - 10, {
+      url: "https://ayushrathour.site",
+      align: "right",
+    });
+  }
+
+  doc.save(opts.fileName);
+}
+
 $id("export-pdf").addEventListener("click", () => {
   if (!expenses.length) {
     showToast("No expenses to export.", "warning");
@@ -2584,183 +2977,11 @@ $id("export-pdf").addEventListener("click", () => {
   }
 
   try {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    const pw = doc.internal.pageSize.getWidth();
-    const ph = doc.internal.pageSize.getHeight();
-    const ml = 14,
-      mr = 14,
-      uw = pw - ml - mr;
-    const total = expenses.reduce((s, e) => s + e.amount, 0);
-    const now = new Date();
-
-    const fmtR = (n) => `Rs. ${fmt(n)}`;
-    const safeStr = (s) => s.replace(/[^\x00-\xFF]/g, "");
-
-    const BLUE = [21, 101, 192],
-      LGRAY = [245, 248, 255],
-      LINE = [220, 220, 220];
-
-    // Header
-    doc
-      .setFont("helvetica", "bold")
-      .setFontSize(22)
-      .setTextColor(...BLUE);
-    doc.text("FinTrack", pw / 2, 18, { align: "center" });
-    doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(120);
-    doc.text("Expense Report", pw / 2, 25, { align: "center" });
-    doc.setFontSize(9).setTextColor(140);
-    doc.text(
-      `Exported: ${now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`,
-      ml,
-      32,
-    );
-    doc.setDrawColor(...LINE);
-    doc.line(ml, 35, pw - mr, 35);
-
-    // Stats computation
-    const catTotalsP = {},
-      dayTotalsP = {};
-    expenses.forEach((e) => {
-      catTotalsP[e.cat] = (catTotalsP[e.cat] || 0) + e.amount;
-      dayTotalsP[e.date] = (dayTotalsP[e.date] || 0) + e.amount;
+    buildFinTrackPDF(expenses, {
+      title: "Expense Report",
+      periodLabel: "All time",
+      fileName: "FinTrack_Expenses.pdf",
     });
-
-    const topCatP = Object.entries(catTotalsP).sort((a, b) => b[1] - a[1])[0];
-    const topDayP = Object.entries(dayTotalsP).sort((a, b) => b[1] - a[1])[0];
-    const topCatLbl = topCatP
-      ? `${(CAT[topCatP[0]] || CAT.other).label} (${fmtR(topCatP[1])})`
-      : "-";
-    const topDayLbl = topDayP
-      ? `${formatDate(topDayP[0])} (${fmtR(topDayP[1])})`
-      : "-";
-
-    const avgDaily = (() => {
-      if (expenses.length < 2) return total;
-      const allMs = expenses.map((e) =>
-        new Date(e.date + "T00:00:00").getTime(),
-      );
-      const span = Math.min(
-        Math.round((Math.max(...allMs) - Math.min(...allMs)) / 86400000) + 1,
-        90,
-      );
-      return total / (span || 1);
-    })();
-
-    const stats = [
-      { label: "TOTAL EXPENSES", value: String(expenses.length) },
-      { label: "TOTAL AMOUNT SPENT", value: fmtR(total) },
-      { label: "DAILY AVERAGE (90 DAYS)", value: fmtR(avgDaily) },
-      { label: "HIGHEST SPEND CATEGORY", value: topCatLbl },
-      { label: "HIGHEST SPEND DAY", value: topDayLbl },
-    ];
-
-    const cardGap = 5,
-      cardW = (uw - cardGap) / 2,
-      cardH = 20,
-      rowGap = 4;
-    const startY = 40;
-
-    stats.forEach((s, i) => {
-      const col = i % 2,
-        row = Math.floor(i / 2);
-      const cx = ml + col * (cardW + cardGap);
-      const cy = startY + row * (cardH + rowGap);
-
-      doc.setFillColor(255, 255, 255).setDrawColor(210, 220, 235);
-      doc.roundedRect(cx, cy, cardW, cardH, 2, 2, "FD");
-      doc.setFillColor(...BLUE).rect(cx, cy, 3, cardH, "F");
-
-      const textX = cx + 3 + 4;
-      const maxVW = cardW - 3 - 8;
-
-      doc
-        .setFont("helvetica", "normal")
-        .setFontSize(6.8)
-        .setTextColor(110, 130, 155);
-      doc.text(s.label, textX, cy + 7);
-
-      doc
-        .setFont("helvetica", "bold")
-        .setFontSize(10.5)
-        .setTextColor(15, 25, 50);
-      let vLines = doc.splitTextToSize(s.value, maxVW);
-      if (vLines.length > 2) vLines = [vLines[0], vLines[1] + "…"];
-      vLines.forEach((line, idx) =>
-        doc.text(line, textX, cy + 10 + 3 + idx * 4),
-      );
-    });
-
-    const tableStartY =
-      startY + Math.ceil(stats.length / 2) * (cardH + rowGap) + 4;
-    doc
-      .setFont("helvetica", "bold")
-      .setFontSize(9)
-      .setTextColor(...BLUE);
-    doc.text("TRANSACTION HISTORY", ml, tableStartY);
-    doc
-      .setDrawColor(...BLUE)
-      .setLineWidth(0.6)
-      .line(ml, tableStartY + 2, pw - mr, tableStartY + 2)
-      .setLineWidth(0.2);
-
-    const rows = [...expenses]
-      .sort((a, b) =>
-        a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id,
-      )
-      .map((e) => [
-        formatDate(e.date),
-        safeStr(e.desc),
-        (CAT[e.cat] || CAT.other).label,
-        fmtR(e.amount),
-      ]);
-
-    doc.autoTable({
-      startY: tableStartY + 6,
-      head: [["Date", "Description", "Category", "Amount (INR)"]],
-      body: rows,
-      headStyles: {
-        fillColor: BLUE,
-        textColor: [255, 255, 255],
-        fontStyle: "bold",
-        fontSize: 9,
-        halign: "center",
-        cellPadding: { top: 3, bottom: 3, left: 4, right: 4 },
-      },
-      bodyStyles: {
-        fontSize: 9,
-        cellPadding: { top: 3, bottom: 3, left: 4, right: 4 },
-      },
-      alternateRowStyles: { fillColor: LGRAY },
-      columnStyles: {
-        0: { cellWidth: 26, halign: "center" },
-        1: { cellWidth: "auto", halign: "center" },
-        2: { cellWidth: 38, halign: "center" },
-        3: { cellWidth: 38, halign: "center", fontStyle: "bold" },
-      },
-      styles: { overflow: "linebreak", lineColor: LINE, lineWidth: 0.15 },
-      margin: { left: ml, right: mr, bottom: 32 },
-    });
-
-    // Footer on every page
-    const pageCount = doc.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.setDrawColor(...LINE).line(ml, ph - 24, pw - mr, ph - 24);
-      doc
-        .setFontSize(9)
-        .setTextColor(130)
-        .text("FinTrack - by AR.dev", ml, ph - 14);
-      doc.text(`Page ${i} of ${pageCount}`, pw / 2, ph - 14, {
-        align: "center",
-      });
-      doc.setTextColor(...BLUE).textWithLink("AR.dev", pw - mr, ph - 14, {
-        url: "https://ayushrathour.site",
-        align: "right",
-      });
-    }
-
-    doc.save("FinTrack_Expenses.pdf");
     showToast("PDF exported!", "info");
   } catch (err) {
     console.error(err);
@@ -2919,180 +3140,18 @@ $id("confirm-export-json").addEventListener("click", () => {
 
 function generateCustomPDFReport(dataset) {
   try {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    const pw = doc.internal.pageSize.getWidth();
-    const ph = doc.internal.pageSize.getHeight();
-    const ml = 14,
-      mr = 14,
-      uw = pw - ml - mr;
-    const total = dataset.reduce((s, e) => s + e.amount, 0);
-    const now = new Date();
-
-    const fmtR = (n) => `Rs. ${fmt(n)}`;
-    const safeStr = (s) => s.replace(/[^\x00-\xFF]/g, "");
-
-    const BLUE = [21, 101, 192],
-      LGRAY = [245, 248, 255],
-      LINE = [220, 220, 220];
-
-    doc
-      .setFont("helvetica", "bold")
-      .setFontSize(22)
-      .setTextColor(...BLUE);
-    doc.text("FinTrack", pw / 2, 18, { align: "center" });
-    doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(120);
-    doc.text("Custom Expense Report", pw / 2, 25, { align: "center" });
-    doc.setFontSize(9).setTextColor(140);
-    doc.text(
-      `Exported: ${now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`,
-      ml,
-      32,
-    );
-    doc.setDrawColor(...LINE);
-    doc.line(ml, 35, pw - mr, 35);
-
-    const catTotalsP = {},
-      dayTotalsP = {};
-    dataset.forEach((e) => {
-      catTotalsP[e.cat] = (catTotalsP[e.cat] || 0) + e.amount;
-      dayTotalsP[e.date] = (dayTotalsP[e.date] || 0) + e.amount;
+    const sel = exportPeriodSelect.options[exportPeriodSelect.selectedIndex];
+    let periodLabel = sel ? sel.text.trim() : "Custom range";
+    if (exportPeriodSelect.value === "custom") periodLabel = "Custom range";
+    buildFinTrackPDF(dataset, {
+      title: "Custom Expense Report",
+      periodLabel,
+      categoryLabel:
+        exportCatSelect.value !== "all"
+          ? (CAT[exportCatSelect.value] || CAT.other).label
+          : "",
+      fileName: "FinTrack_Expenses_Filtered.pdf",
     });
-
-    const topCatP = Object.entries(catTotalsP).sort((a, b) => b[1] - a[1])[0];
-    const topDayP = Object.entries(dayTotalsP).sort((a, b) => b[1] - a[1])[0];
-    const topCatLbl = topCatP
-      ? `${(CAT[topCatP[0]] || CAT.other).label} (${fmtR(topCatP[1])})`
-      : "-";
-    const topDayLbl = topDayP
-      ? `${formatDate(topDayP[0])} (${fmtR(topDayP[1])})`
-      : "-";
-
-    const avgDaily = (() => {
-      if (dataset.length < 2) return total;
-      const allMs = dataset.map((e) =>
-        new Date(e.date + "T00:00:00").getTime(),
-      );
-      const span = Math.min(
-        Math.round((Math.max(...allMs) - Math.min(...allMs)) / 86400000) + 1,
-        90,
-      );
-      return total / (span || 1);
-    })();
-
-    const stats = [
-      { label: "MATCHING EXPENSES", value: String(dataset.length) },
-      { label: "TOTAL AMOUNT SPENT", value: fmtR(total) },
-      { label: "DAILY AVERAGE", value: fmtR(avgDaily) },
-      { label: "TOP CATEGORY", value: topCatLbl },
-      { label: "TOP SPEND DAY", value: topDayLbl },
-    ];
-
-    const cardGap = 5,
-      cardW = (uw - cardGap) / 2,
-      cardH = 20,
-      rowGap = 4;
-    const startY = 40;
-
-    stats.forEach((s, i) => {
-      const col = i % 2,
-        row = Math.floor(i / 2);
-      const cx = ml + col * (cardW + cardGap);
-      const cy = startY + row * (cardH + rowGap);
-
-      doc.setFillColor(255, 255, 255).setDrawColor(210, 220, 235);
-      doc.roundedRect(cx, cy, cardW, cardH, 2, 2, "FD");
-      doc.setFillColor(...BLUE).rect(cx, cy, 3, cardH, "F");
-
-      const textX = cx + 3 + 4;
-      const maxVW = cardW - 3 - 8;
-
-      doc
-        .setFont("helvetica", "normal")
-        .setFontSize(6.8)
-        .setTextColor(110, 130, 155);
-      doc.text(s.label, textX, cy + 7);
-
-      doc
-        .setFont("helvetica", "bold")
-        .setFontSize(10.5)
-        .setTextColor(15, 25, 50);
-      let vLines = doc.splitTextToSize(s.value, maxVW);
-      if (vLines.length > 2) vLines = [vLines[0], vLines[1] + "…"];
-      vLines.forEach((line, idx) =>
-        doc.text(line, textX, cy + 10 + 3 + idx * 4),
-      );
-    });
-
-    const tableStartY =
-      startY + Math.ceil(stats.length / 2) * (cardH + rowGap) + 4;
-    doc
-      .setFont("helvetica", "bold")
-      .setFontSize(9)
-      .setTextColor(...BLUE);
-    doc.text("TRANSACTION HISTORY", ml, tableStartY);
-    doc
-      .setDrawColor(...BLUE)
-      .setLineWidth(0.6)
-      .line(ml, tableStartY + 2, pw - mr, tableStartY + 2)
-      .setLineWidth(0.2);
-
-    const rows = [...dataset]
-      .sort((a, b) =>
-        a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id,
-      )
-      .map((e) => [
-        formatDate(e.date),
-        safeStr(e.desc),
-        (CAT[e.cat] || CAT.other).label,
-        fmtR(e.amount),
-      ]);
-
-    doc.autoTable({
-      startY: tableStartY + 6,
-      head: [["Date", "Description", "Category", "Amount (INR)"]],
-      body: rows,
-      headStyles: {
-        fillColor: BLUE,
-        textColor: [255, 255, 255],
-        fontStyle: "bold",
-        fontSize: 9,
-        halign: "center",
-        cellPadding: { top: 3, bottom: 3, left: 4, right: 4 },
-      },
-      bodyStyles: {
-        fontSize: 9,
-        cellPadding: { top: 3, bottom: 3, left: 4, right: 4 },
-      },
-      alternateRowStyles: { fillColor: LGRAY },
-      columnStyles: {
-        0: { cellWidth: 26, halign: "center" },
-        1: { cellWidth: "auto", halign: "center" },
-        2: { cellWidth: 38, halign: "center" },
-        3: { cellWidth: 38, halign: "center", fontStyle: "bold" },
-      },
-      styles: { overflow: "linebreak", lineColor: LINE, lineWidth: 0.15 },
-      margin: { left: ml, right: mr, bottom: 32 },
-    });
-
-    const pageCount = doc.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.setDrawColor(...LINE).line(ml, ph - 24, pw - mr, ph - 24);
-      doc
-        .setFontSize(9)
-        .setTextColor(130)
-        .text("FinTrack - by AR.dev", ml, ph - 14);
-      doc.text(`Page ${i} of ${pageCount}`, pw / 2, ph - 14, {
-        align: "center",
-      });
-      doc.setTextColor(...BLUE).textWithLink("AR.dev", pw - mr, ph - 14, {
-        url: "https://ayushrathour.site",
-        align: "right",
-      });
-    }
-
-    doc.save("FinTrack_Expenses_Filtered.pdf");
     showToast("Filtered PDF exported!", "info");
   } catch (err) {
     console.error(err);
